@@ -32,7 +32,19 @@ import time
 
 import emailcheck
 
-PRODUCTS = ("flipcopy", "midi-master", "oscillate", "unloop")
+# Every Freally product that can file a report: one database each (owner,
+# 2026-10-01: "add the crash report stuff to all of my products, including
+# Freally Sourcerer, Freally File Manager, Freally Teleprompt, and Freally Capture").
+PRODUCTS = (
+    "flipcopy",
+    "midi-master",
+    "oscillate",
+    "unloop",
+    "sourcerer",
+    "teleprompt",
+    "file-manager",
+    "capture",
+)
 KINDS = ("crash", "panic", "error")
 
 MAX_PAYLOAD = 8 * 1024

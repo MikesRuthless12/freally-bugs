@@ -204,6 +204,9 @@ def main():
         folder = os.path.join(PAGES, f"freally-{product}")
         page = holding.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", name)
         write(os.path.join(folder, "index.html"), page)
+        # its report page: the apps report before their docs exist (owner, 2026-10-01)
+        report = template.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", name)
+        write(os.path.join(folder, "report", "index.html"), report)
         # the icons site-kit/icons.py derived from the owner's masters
         icons = os.path.join(KIT, "icons", product)
         for icon in sorted(os.listdir(icons)):

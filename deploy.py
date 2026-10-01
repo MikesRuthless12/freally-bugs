@@ -22,7 +22,9 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.path.join(os.path.expanduser("~"), ".freally-bugs")
-PRODUCTS = ("flipcopy", "midi-master", "oscillate", "unloop")
+sys.path.insert(0, os.path.join(HERE, "backend"))
+from reports import PRODUCTS  # noqa: E402  the one list, the backend's
+
 BACKEND_FILES = ("flask_app.py", "reports.py", "emailcheck.py", "notify.py")
 ORIGINS = ["https://freallyproducts.com", "https://mikesruthless12.github.io"]
 
@@ -33,19 +35,27 @@ def private(name):
 
 
 def keys():
-    """The product keys, admin token and salt — made once, then reused."""
+    """The product keys, admin token and salt — made once, then reused.
+
+    ⛔ A product added later gets its own key and **no existing key changes**:
+    a key is built into that product's released apps, so replacing one would
+    make every report from them fail the signature check."""
     path = os.path.join(PRIVATE, "keys.json")
-    if not os.path.exists(path):
-        made = {
-            "keys": {product: {"k1": secrets.token_hex(32)} for product in PRODUCTS},
-            "admin_token": secrets.token_urlsafe(32),
-            "salt": secrets.token_hex(16),
-        }
-        with open(path, "w", encoding="utf-8") as handle:
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            made = json.load(handle)
+    else:
+        made = {"keys": {}, "admin_token": secrets.token_urlsafe(32), "salt": secrets.token_hex(16)}
+    missing = [product for product in PRODUCTS if product not in made["keys"]]
+    for product in missing:
+        made["keys"][product] = {"k1": secrets.token_hex(32)}
+    if missing:
+        staged = path + ".tmp"
+        with open(staged, "w", encoding="utf-8") as handle:
             json.dump(made, handle, indent=2)
-        print("made new keys in ~/.freally-bugs/keys.json")
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+        os.replace(staged, path)
+        print(f"made keys for {', '.join(missing)} in ~/.freally-bugs/keys.json")
+    return made
 
 
 def looks_like_app_password(value):
