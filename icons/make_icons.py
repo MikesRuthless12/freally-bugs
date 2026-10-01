@@ -71,6 +71,10 @@ PRODUCTS = {
     "teleprompt": ("Freally Teleprompt", "images/freally-main.jpg", "light"),
     "file-manager": ("Freally File Manager", "images/freally-main.png", "light"),
     "capture": ("Freally Capture", "images/freally-main.png", None),
+    # the company's own mark, for freallyproducts.com itself (owner, 2026-10-01:
+    # "i want this: …\Freally\images\freally-logo - to be my favicon for the
+    # freallyproducts.com's main site"); a JPEG with a checkerboard baked in
+    "freally": ("Freally", "images/freally-logo.jpg", "light"),
 }
 
 # Where each set goes in each repo. Every path is one the repo already ships,
@@ -114,6 +118,9 @@ INSTALL = {
         "web": "docs",
         "launchers": ["ui/public/app-icons"],
     },
+    # only the website's set, in site-kit/icons/freally: publish.py puts it at
+    # the root of freallyproducts.com
+    "freally": {"tauri": [], "launchers": []},
 }
 
 TAURI_PNGS = {"32x32.png": 32, "64x64.png": 64, "128x128.png": 128, "128x128@2x.png": 256, "icon.png": 512}
@@ -366,7 +373,7 @@ def main(only):
             written.append(save_png(im, here(path)))
         for path, size in spec.get("sized", {}).items():
             written.append(save_png(scaled(im, size), here(path)))
-        if os.path.isdir(here(spec["web"])):
+        if spec.get("web") and os.path.isdir(here(spec["web"])):
             written += web_set(im, here(spec["web"]), fill)
         for folder in spec["launchers"]:
             # the sibling tiles this app shows: only the ones it already has

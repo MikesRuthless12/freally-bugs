@@ -178,6 +178,10 @@ def main():
     # and the github.io address redirects to it.
     write(os.path.join(PAGES, "CNAME"), DOMAIN + chr(10))
     shutil.copy(os.path.join(KIT, "landing.html"), os.path.join(PAGES, "index.html"))
+    # the company's own icon at the root: the domain's favicon (owner, 2026-10-01)
+    root_icons = os.path.join(KIT, "icons", "freally")
+    for icon in sorted(os.listdir(root_icons)):
+        shutil.copy(os.path.join(root_icons, icon), os.path.join(PAGES, icon))
     shutil.copy(os.path.join(KIT, "pages-README.md"), os.path.join(PAGES, "README.md"))
     os.makedirs(os.path.join(PAGES, "report-kit"), exist_ok=True)
     for name in ("report.js", "report.css", "emailcheck.js", "holding.js"):
