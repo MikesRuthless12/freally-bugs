@@ -31,6 +31,9 @@ Unloop — reach the developer. Private; All Rights Reserved.
 | `backend/` | the Flask app PythonAnywhere runs: `reports.py` (check, sign, store), `emailcheck.py`, `notify.py`, `flask_app.py`, `tests/` |
 | `shared/email-cases.json` | the email rules' cases, shared by the backend and the report page |
 | `deploy.py` | uploads the backend and its config, reloads, checks `/api/health` |
+| `site-kit/` | the report page (`report.html`, `report.js`, `report.css`, `emailcheck.js`) and its 18 languages (`i18n/`), plus the landing page |
+| `publish.py` | rebuilds the public site repo (`mikesruthless12.github.io`) from each product's pushed docs plus the report kit, and pushes |
+| `dashboard/` | the triage dashboard: `dashboard.py` serves it on 127.0.0.1; triage keeps the report locally, writes Fixed into the product's CHANGELOG.md, and deletes it from the server |
 | `live_check.py` | files a signed report per product on the live server, proves a tampered one is refused, deletes them |
 
 ## Secrets — never in this repository
@@ -48,6 +51,8 @@ python -m venv .venv
 .venv\Scripts\python -m pytest backend/tests -q
 .venv\Scripts\python deploy.py
 .venv\Scripts\python live_check.py
+.venv\Scripts\python publish.py          # the docs sites + report pages
+.venv\Scripts\python dashboard\dashboard.py  # triage
 ```
 
 ⚠ **Once a month** the free web app must be renewed: PythonAnywhere → Web →
