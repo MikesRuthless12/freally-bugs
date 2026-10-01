@@ -1,0 +1,42 @@
+{
+  "valid": [
+    "name@example.com",
+    "first.last@example.co.uk",
+    "a+tag@sub.example.org",
+    "o'brien@example.ie",
+    "x@xn--bcher-kva.example",
+    "UPPER@EXAMPLE.COM",
+    "  padded@example.com  "
+  ],
+  "invalid": [
+    "",
+    "plainaddress",
+    "@example.com",
+    "name@",
+    "name@example",
+    "name@@example.com",
+    "name@exa mple.com",
+    ".name@example.com",
+    "name.@example.com",
+    "na..me@example.com",
+    "name@-example.com",
+    "name@example-.com",
+    "name@example..com",
+    "name@example.c",
+    "name@example.123",
+    "nämé@example.com",
+    "name@exämple.com",
+    "<script>@example.com"
+  ],
+  "hints": {
+    "someone@gmial.com": "someone@gmail.com",
+    "someone@gmal.com": "someone@gmail.com",
+    "someone@gamil.com": "someone@gmail.com",
+    "someone@hotmial.com": "someone@hotmail.com",
+    "someone@yaho.com": "someone@yahoo.com",
+    "someone@outlok.com": "someone@outlook.com",
+    "someone@iclod.com": "someone@icloud.com",
+    "someone@gmail.com": null,
+    "someone@example.com": null
+  }
+}
