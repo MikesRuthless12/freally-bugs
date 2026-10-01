@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.path.join(os.path.expanduser("~"), ".freally-bugs")
 PRODUCTS = ("flipcopy", "midi-master", "oscillate", "unloop")
 BACKEND_FILES = ("flask_app.py", "reports.py", "emailcheck.py", "notify.py")
-ORIGIN = "https://mikesruthless12.github.io"
+ORIGINS = ["https://freallyproducts.com", "https://mikesruthless12.github.io"]
 
 
 def private(name):
@@ -82,7 +82,7 @@ def main():
         "keys": made["keys"],
         "admin_token": made["admin_token"],
         "salt": made["salt"],
-        "allowed_origin": ORIGIN,
+        "allowed_origins": ORIGINS,
         "data_dir": f"{home}/freally-bugs-data",
         "notify_to": owner.get("notify_to", ""),
     }

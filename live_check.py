@@ -19,7 +19,7 @@ import uuid
 import requests
 
 PRIVATE = os.path.join(os.path.expanduser("~"), ".freally-bugs")
-ORIGIN = "https://mikesruthless12.github.io"
+ORIGIN = "https://freallyproducts.com"
 
 
 def private(name):

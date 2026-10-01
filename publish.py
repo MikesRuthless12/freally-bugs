@@ -31,6 +31,7 @@ WORKSPACE = os.path.dirname(HERE)
 KIT = os.path.join(HERE, "site-kit")
 PAGES = os.path.join(os.path.expanduser("~"), ".freally-bugs", "pages")
 PUBLIC = "https://github.com/MikesRuthless12/mikesruthless12.github.io.git"
+DOMAIN = "freallyproducts.com"
 
 SITES = {
     "flipcopy": {
@@ -61,6 +62,16 @@ SITES = {
         "path": "docs",
         "exclude": (),
     },
+}
+
+# ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
+# page — the product's name and "documentation is coming soon; there are no
+# downloads yet" — in the visitor's language.
+HOLDING = {
+    "sourcerer": "Freally Sourcerer",
+    "teleprompt": "Freally Teleprompt",
+    "file-manager": "Freally File Manager",
+    "capture": "Freally Capture",
 }
 
 # The 18 languages, English first, as the apps ship them.
@@ -163,10 +174,13 @@ def main():
             shutil.rmtree(target) if os.path.isdir(target) else os.remove(target)
 
     write(os.path.join(PAGES, ".nojekyll"), "")
+    # The custom domain (owner, 2026-10-01): GitHub Pages serves the sites there,
+    # and the github.io address redirects to it.
+    write(os.path.join(PAGES, "CNAME"), DOMAIN + chr(10))
     shutil.copy(os.path.join(KIT, "landing.html"), os.path.join(PAGES, "index.html"))
     shutil.copy(os.path.join(KIT, "pages-README.md"), os.path.join(PAGES, "README.md"))
     os.makedirs(os.path.join(PAGES, "report-kit"), exist_ok=True)
-    for name in ("report.js", "report.css", "emailcheck.js"):
+    for name in ("report.js", "report.css", "emailcheck.js", "holding.js"):
         shutil.copy(os.path.join(KIT, name), os.path.join(PAGES, "report-kit", name))
     write(os.path.join(PAGES, "report-kit", "report-strings.js"), report_strings)
 
@@ -180,6 +194,17 @@ def main():
         write(os.path.join(folder, "report", "index.html"), page)
         sources.append(f"{product} {commit}")
         print(f"{product}: {len(files)} files from {spec['branch']} @ {commit}")
+
+    holding = open(os.path.join(KIT, "holding.html"), encoding="utf-8").read()
+    for product, name in HOLDING.items():
+        folder = os.path.join(PAGES, f"freally-{product}")
+        page = holding.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", name)
+        write(os.path.join(folder, "index.html"), page)
+        # the icons site-kit/icons.py derived from the owner's masters
+        icons = os.path.join(KIT, "icons", product)
+        for icon in sorted(os.listdir(icons)):
+            shutil.copy(os.path.join(icons, icon), os.path.join(folder, icon))
+        print(f"{product}: holding page")
 
     git("add", "-A", cwd=PAGES)
     changed = git("status", "--porcelain", cwd=PAGES).strip()

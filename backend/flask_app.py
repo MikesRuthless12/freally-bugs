@@ -10,7 +10,7 @@ Owner:    GET    /api/admin/reports/<product>
 The config is a JSON file outside the code (FREALLY_BUGS_CONFIG, default
 ~/freally-bugs-config.json), never committed:
   { "keys": {"flipcopy": {"k1": "<hex>"}, ...}, "admin_token": "...",
-    "allowed_origin": "https://mikesruthless12.github.io", "data_dir": "...",
+    "allowed_origins": ["https://freallyproducts.com", ...], "data_dir": "...",
     "salt": "...", "gmail_app_password": "...", "notify_to": "..." }
 """
 
@@ -40,10 +40,14 @@ def create_app(config, send=notify.send_pending):
         product: {kid: bytes.fromhex(secret) for kid, secret in kids.items()}
         for product, kids in config["keys"].items()
     }
-    origin = config.get("allowed_origin", "https://mikesruthless12.github.io")
+    # The docs sites' addresses: the custom domain, and the github.io one it replaced.
+    origins = config.get("allowed_origins") or [
+        config.get("allowed_origin", "https://freallyproducts.com")
+    ]
 
     def cors(response):
-        response.headers["Access-Control-Allow-Origin"] = origin
+        asked = request.headers.get("Origin", "")
+        response.headers["Access-Control-Allow-Origin"] = asked if asked in origins else origins[0]
         response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
         response.headers["Access-Control-Allow-Headers"] = "Content-Type"
         response.headers["Access-Control-Max-Age"] = "86400"
