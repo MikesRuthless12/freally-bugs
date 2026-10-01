@@ -55,7 +55,7 @@ def client(tmp_path, sent):
     config = {
         "keys": {"flipcopy": {"k1": KEY.hex()}},
         "admin_token": "owner-token",
-        "allowed_origin": "https://mikesruthless12.github.io",
+        "allowed_origins": ["https://freallyproducts.com", "https://mikesruthless12.github.io"],
         "data_dir": str(tmp_path),
         "salt": "salt",
     }
@@ -85,8 +85,13 @@ def test_a_signed_report_is_stored_and_listed(client, sent):
 
 
 def test_the_report_carries_cors_for_the_docs_site(client):
-    r = client.post("/api/report", json=body())
-    assert r.headers["Access-Control-Allow-Origin"] == "https://mikesruthless12.github.io"
+    r = client.post("/api/report", json=body(), headers={"Origin": "https://freallyproducts.com"})
+    assert r.headers["Access-Control-Allow-Origin"] == "https://freallyproducts.com"
+    old = client.post("/api/report", json=body(), headers={"Origin": "https://mikesruthless12.github.io"})
+    assert old.headers["Access-Control-Allow-Origin"] == "https://mikesruthless12.github.io"
+    # ⚠ Any other site gets the docs site's origin back, which its browser refuses.
+    other = client.post("/api/report", json=body(), headers={"Origin": "https://evil.example"})
+    assert other.headers["Access-Control-Allow-Origin"] == "https://freallyproducts.com"
     pre = client.options("/api/report")
     assert pre.status_code == 204
     assert "POST" in pre.headers["Access-Control-Allow-Methods"]
