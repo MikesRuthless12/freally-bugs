@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+*.db
+# secrets live in ~/.freally-bugs, never here
+secrets*.json
+keys*.json
+*config.json
