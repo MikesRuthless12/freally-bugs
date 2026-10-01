@@ -122,3 +122,23 @@ def test_the_server_is_only_touched_after_the_report_is_kept_here(triage, tmp_pa
     # ⚠ Kept here even though the server could not be reached: nothing is lost,
     # and the next triage of the same report will delete it.
     assert json.loads(json.dumps(t.done()))[0]["status"] == "spam"
+
+
+def test_every_product_the_backend_takes_has_a_dashboard_tab_and_a_changelog():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "backend"))
+    import reports
+    from dashboard import PRODUCTS
+
+    assert set(PRODUCTS) == set(reports.PRODUCTS)
+    for product in ("sourcerer", "teleprompt", "file-manager", "capture"):
+        assert product in PRODUCTS, product
+
+
+def test_a_fixed_report_starts_a_changelog_for_a_product_that_has_none(tmp_path):
+    missing = tmp_path / "CHANGELOG.md"
+    t = Triage(str(tmp_path / "triage.db"), FakeServer(), changelogs={"file-manager": str(missing)})
+    t.triage("file-manager", REPORT, "fixed", line="Copying an empty folder no longer fails.")
+    text = missing.read_text(encoding="utf-8")
+    assert text.startswith("# Changelog")
+    assert "## [Unreleased]" in text and "### Fixed" in text
+    assert "- Copying an empty folder no longer fails." in text

@@ -39,6 +39,11 @@ PRODUCTS = {
     "midi-master": ("Freally MIDI Master", os.path.join(WORKSPACE, "Freally MIDI Master", "CHANGELOG.md")),
     "oscillate": ("Freally Oscillate", os.path.join(WORKSPACE, "Freally Oscillate", "CHANGELOG.md")),
     "unloop": ("Freally Unloop", os.path.join(WORKSPACE, "Freally Unloop", "CHANGELOG.md")),
+    "sourcerer": ("Freally Sourcerer", os.path.join(WORKSPACE, "Freally Sourcerer", "docs", "CHANGELOG.md")),
+    "teleprompt": ("Freally Teleprompt", os.path.join(WORKSPACE, "Freally Teleprompt", "CHANGELOG.md")),
+    # ⚠ File Manager has no changelog yet: the first fixed report starts one.
+    "file-manager": ("Freally File Manager", os.path.join(WORKSPACE, "Freally File Manager", "CHANGELOG.md")),
+    "capture": ("Freally Capture", os.path.join(WORKSPACE, "Freally Capture", "CHANGELOG.md")),
 }
 STATUSES = ("investigating", "fixed", "wontfix", "duplicate", "spam")
 
@@ -123,8 +128,12 @@ class Triage:
 
     def write_changelog(self, product, line):
         path = self.changelogs[product]
-        with open(path, encoding="utf-8", newline="") as handle:
-            text = handle.read()
+        try:
+            with open(path, encoding="utf-8", newline="") as handle:
+                text = handle.read()
+        except FileNotFoundError:
+            # A product with no changelog yet: its first fixed report starts one.
+            text = "# Changelog" + chr(10)
         with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(changelog.add_fixed(text, line))
 
