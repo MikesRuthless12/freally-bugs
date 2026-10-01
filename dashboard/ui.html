@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Freally bugs</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090c09;
+        --surface: #121712;
+        --border: #263026;
+        --text: #ecf1ec;
+        --muted: #a3aea3;
+        --primary: #9af524;
+        --warn: #fbbf24;
+        --bad: #ff8a7a;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
+      header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+      h1 { margin: 0; font-size: 1.4rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 6px; }
+      nav button { background: var(--surface); }
+      nav button[aria-pressed='true'] { border-color: var(--primary); color: var(--primary); }
+      main { max-width: 1100px; margin: 0 auto; padding: 16px 24px 64px; }
+      button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+      button.fixed { border-color: var(--primary); color: var(--primary); }
+      button.spam { color: var(--bad); }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+      .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+      .meta { color: var(--muted); font-size: 0.9rem; }
+      .mono { font-family: ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .quote { border-inline-start: 3px solid var(--border); padding-inline-start: 10px; margin: 8px 0; white-space: pre-wrap; }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .banner { padding: 10px 14px; border-radius: 8px; margin: 12px 0; background: #2a2208; color: var(--warn); }
+      .empty { color: var(--muted); padding: 24px 0; }
+      .status { font-weight: 600; text-transform: capitalize; }
+      a { color: var(--primary); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Freally bugs</h1>
+      <nav id="tabs"></nav>
+      <button id="refresh">Refresh</button>
+    </header>
+    <main>
+      <div id="expiry"></div>
+      <div id="list"></div>
+    </main>
+    <script>
+      'use strict';
+      const KEY = new URLSearchParams(location.search).get('k');
+      let state = null;
+      let tab = 'flipcopy';
+
+      const el = (tag, props = {}, ...children) => {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(props)) {
+          if (k === 'class') node.className = v;
+          else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+          else node.setAttribute(k, v);
+        }
+        for (const child of children) node.append(child instanceof Node ? child : document.createTextNode(String(child ?? '')));
+        return node;
+      };
+
+      async function api(path, body) {
+        const response = await fetch(path, {
+          method: body ? 'POST' : 'GET',
+          headers: { 'X-Dashboard-Key': KEY, 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await response.json();
+        if (!data.ok && response.status !== 200) throw new Error(data.reason || response.status);
+        return data;
+      }
+
+      async function load() {
+        document.getElementById('list').textContent = 'Loading…';
+        state = await api('/api/state');
+        draw();
+      }
+
+      function facts(app) {
+        return el('div', {},
+          el('div', { class: 'mono' }, `${app.location || ''}`),
+          el('div', { class: 'meta' }, `${app.kind} · ${app.type || ''} · v${app.version} (${app.build}) · ${app.os} · ${app.host}`),
+          app.message ? el('div', { class: 'quote' }, app.message) : '',
+          (app.frames || []).length ? el('details', {}, el('summary', {}, 'Stack'), el('div', { class: 'mono' }, app.frames.join('\n'))) : '',
+        );
+      }
+
+      function person(report) {
+        return el('div', {},
+          report.what ? el('div', { class: 'quote' }, 'What happened: ' + report.what) : '',
+          report.steps ? el('div', { class: 'quote' }, 'Steps: ' + report.steps) : '',
+          report.email ? el('div', { class: 'meta' }, 'Contact: ', el('a', { href: 'mailto:' + report.email }, report.email)) : el('div', { class: 'meta' }, 'No contact given'),
+        );
+      }
+
+      async function triage(product, report, status) {
+        let line = '';
+        if (status === 'fixed') {
+          line = prompt('Changelog line (goes under [Unreleased] → Fixed):', `${report.app.type || report.app.message || 'A crash'} no longer happens (${report.app.location}).`);
+          if (!line) return;
+        }
+        try {
+          await api('/api/triage', { product, report, status, line });
+          await load();
+        } catch (error) {
+          alert('Could not triage: ' + error.message);
+        }
+      }
+
+      async function markFixed(item) {
+        const line = prompt('Changelog line (goes under [Unreleased] → Fixed):', `${item.app.type || 'A crash'} no longer happens (${item.app.location}).`);
+        if (!line) return;
+        try {
+          await api('/api/fixed', { id: item.id, line });
+          await load();
+        } catch (error) {
+          alert('Could not mark fixed: ' + error.message);
+        }
+      }
+
+      function draw() {
+        const tabs = document.getElementById('tabs');
+        tabs.textContent = '';
+        const entries = Object.entries(state.names).concat([['triaged', 'Triaged']]);
+        for (const [id, name] of entries) {
+          const waiting = state.waiting[id];
+          const count = Array.isArray(waiting) ? ` (${waiting.length})` : id === 'triaged' ? ` (${state.done.length})` : ' (!)';
+          tabs.append(el('button', { 'aria-pressed': String(tab === id), onclick: () => { tab = id; draw(); } }, name + count));
+        }
+
+        const expiry = document.getElementById('expiry');
+        expiry.textContent = '';
+        if (state.expiry) {
+          const days = Math.round((new Date(state.expiry) - new Date()) / 86400000);
+          if (days <= 7) expiry.append(el('div', { class: 'banner' }, `The backend stops on ${state.expiry} (${days} days): PythonAnywhere → Web → "Run until 1 month from today".`));
+        }
+
+        const list = document.getElementById('list');
+        list.textContent = '';
+        if (tab === 'triaged') {
+          if (!state.done.length) list.append(el('div', { class: 'empty' }, 'Nothing triaged yet.'));
+          for (const item of state.done) {
+            list.append(el('div', { class: 'card' },
+              el('h3', {}, `${state.names[item.product]} · `, el('span', { class: 'status' }, item.status)),
+              facts(item.app), person(item),
+              item.changelog ? el('div', { class: 'meta' }, 'Changelog: ' + item.changelog) : '',
+              item.status === 'investigating' ? el('div', { class: 'actions' }, el('button', { class: 'fixed', onclick: () => markFixed(item) }, 'Mark fixed')) : '',
+            ));
+          }
+          return;
+        }
+        const waiting = state.waiting[tab];
+        if (!Array.isArray(waiting)) {
+          list.append(el('div', { class: 'banner' }, 'Could not reach the backend: ' + (waiting && waiting.error)));
+          return;
+        }
+        if (!waiting.length) list.append(el('div', { class: 'empty' }, 'No reports waiting.'));
+        for (const report of waiting) {
+          const when = new Date(report.received * 1000).toLocaleString();
+          list.append(el('div', { class: 'card' },
+            el('h3', {}, `#${report.id} · ${when}`),
+            facts(report.app), person(report),
+            el('div', { class: 'actions' },
+              el('button', { class: 'fixed', onclick: () => triage(tab, report, 'fixed') }, 'Fixed'),
+              el('button', { onclick: () => triage(tab, report, 'investigating') }, 'Investigating'),
+              el('button', { onclick: () => triage(tab, report, 'wontfix') }, "Won't fix"),
+              el('button', { onclick: () => triage(tab, report, 'duplicate') }, 'Duplicate'),
+              el('button', { class: 'spam', onclick: () => triage(tab, report, 'spam') }, 'Spam'),
+            ),
+          ));
+        }
+      }
+
+      document.getElementById('refresh').addEventListener('click', load);
+      load().catch((error) => { document.getElementById('list').textContent = 'Could not load: ' + error.message; });
+    </script>
+  </body>
+</html>
