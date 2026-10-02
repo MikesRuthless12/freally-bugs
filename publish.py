@@ -71,15 +71,36 @@ SITES = {
         "path": "docs",
         "exclude": (),
     },
+    # ⚠ Each excludes what sits in its docs/ but isn't the site: internal notes
+    # and the raw Markdown its pages are generated from.
+    "sourcerer": {
+        "name": "Freally Sourcerer",
+        "repo": os.path.join(WORKSPACE, "Freally Sourcerer"),
+        "branch": "main",
+        "path": "docs",
+        "exclude": ("CHANGELOG.md", "EVERYTHING_MIGRATION_GUIDE.md", "MENU_REFERENCE.md"),
+    },
+    "file-manager": {
+        "name": "Freally File Manager",
+        "repo": os.path.join(WORKSPACE, "Freally File Manager"),
+        "branch": "main",
+        "path": "docs",
+        # keeps mobile/ (the companion's web app) and spec/ (the public format)
+        "exclude": ("MANUAL-UAC-TEST.md",),
+    },
+    "capture": {
+        "name": "Freally Capture",
+        "repo": os.path.join(WORKSPACE, "Freally Capture"),
+        "branch": "main",
+        "path": "docs",
+        "exclude": ("local-security-tooling.md", "manual.md"),
+    },
 }
 
 # ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
 # page — the product's name and "documentation is coming soon; there are no
 # downloads yet" — in the visitor's language.
 HOLDING = {
-    "sourcerer": "Freally Sourcerer",
-    "file-manager": "Freally File Manager",
-    "capture": "Freally Capture",
 }
 
 # The 18 languages, English first, as the apps ship them.
