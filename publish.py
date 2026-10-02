@@ -40,7 +40,7 @@ HOME = {
     "repo": os.path.join(WORKSPACE, "Freally Home"),
     "branch": "main",
     "path": "",
-    "exclude": ("README.md", ".gitignore"),
+    "exclude": ("README.md", ".gitignore", "scripts/build-i18n.mjs"),
 }
 
 SITES = {
