@@ -7,7 +7,7 @@ The products are private (owner, 2026-09-30); their docs sites are public
 (owner, 2026-10-01) through ONE public repository,
 `MikesRuthless12/mikesruthless12.github.io`, served by GitHub Pages:
 
-    /                          the landing page (site-kit/landing.html)
+    /                          the main site, from MikesRuthless12/freally-home
     /freally-<product>/        each product's site, from its own repository
     /freally-<product>/report/ the bug-report page for that product
     /report-kit/               the report page's script, styles and 18 languages
@@ -33,6 +33,16 @@ PAGES = os.path.join(os.path.expanduser("~"), ".freally-bugs", "pages")
 PUBLIC = "https://github.com/MikesRuthless12/mikesruthless12.github.io.git"
 DOMAIN = "freallyproducts.com"
 
+# The main site at the domain root (owner, 2026-10-02): its own private
+# repository, published from what it has pushed like every product's site.
+HOME = {
+    "name": "Freally Products",
+    "repo": os.path.join(WORKSPACE, "Freally Home"),
+    "branch": "main",
+    "path": "",
+    "exclude": ("README.md", ".gitignore"),
+}
+
 SITES = {
     "flipcopy": {
         "name": "Freally Flipcopy",
@@ -47,6 +57,9 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": ("runbooks/release.md", "runbooks/macos-typecheck.md"),
+        # ⚠ HELD at the live commit: main's tip is a WIP "English only, not
+        # finished" site pushed 2026-10-02 10:47. Drop the pin once main is whole.
+        "ref": "8513c520",
     },
     "oscillate": {
         "name": "Freally Oscillate",
@@ -61,6 +74,9 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": (),
+        # ⚠ HELD at the live commit: main's tip carries a WIP "English only,
+        # not finished" site (9d3f7bd, 2026-10-02) that drops 17 languages.
+        "ref": "a770ae1",
     },
     # The four newer apps move here from HOLDING as their sites are rebuilt in
     # Flipcopy's design (owner, 2026-10-02).
@@ -165,7 +181,9 @@ def strings():
 def site(product, spec):
     """(files, ref) for one product: {relative path: bytes} from its pushed branch."""
     git("fetch", "-q", "origin", spec["branch"], cwd=spec["repo"])
-    ref = f"origin/{spec['branch']}"
+    # a "ref" holds a site at a pushed commit while its branch's tip isn't fit to publish
+    ref = spec.get("ref") or f"origin/{spec['branch']}"
+    git("merge-base", "--is-ancestor", ref, f"origin/{spec['branch']}", cwd=spec["repo"])
     commit = git("rev-parse", "--short", ref, cwd=spec["repo"]).strip()
     args = ["archive", ref] + ([spec["path"]] if spec["path"] else [])
     archive = tarfile.open(fileobj=io.BytesIO(git(*args, cwd=spec["repo"], binary=True)))
@@ -206,7 +224,10 @@ def main():
     # The custom domain (owner, 2026-10-01): GitHub Pages serves the sites there,
     # and the github.io address redirects to it.
     write(os.path.join(PAGES, "CNAME"), DOMAIN + chr(10))
-    shutil.copy(os.path.join(KIT, "landing.html"), os.path.join(PAGES, "index.html"))
+    home, home_commit = site("home", HOME)
+    for name, content in home.items():
+        write(os.path.join(PAGES, *name.split("/")), content)
+    print(f"home: {len(home)} files from {HOME['branch']} @ {home_commit}")
     # the company's own icon at the root: the domain's favicon (owner, 2026-10-01)
     root_icons = os.path.join(KIT, "icons", "freally")
     for icon in sorted(os.listdir(root_icons)):
@@ -217,7 +238,7 @@ def main():
         shutil.copy(os.path.join(KIT, name), os.path.join(PAGES, "report-kit", name))
     write(os.path.join(PAGES, "report-kit", "report-strings.js"), report_strings)
 
-    sources = []
+    sources = [f"home {home_commit}"]
     for product, spec in SITES.items():
         files, commit = site(product, spec)
         folder = os.path.join(PAGES, f"freally-{product}")
