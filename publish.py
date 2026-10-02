@@ -62,6 +62,15 @@ SITES = {
         "path": "docs",
         "exclude": (),
     },
+    # The four newer apps move here from HOLDING as their sites are rebuilt in
+    # Flipcopy's design (owner, 2026-10-02).
+    "teleprompt": {
+        "name": "Freally Teleprompt",
+        "repo": os.path.join(WORKSPACE, "Freally Teleprompt"),
+        "branch": "main",
+        "path": "docs",
+        "exclude": (),
+    },
 }
 
 # ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
@@ -69,7 +78,6 @@ SITES = {
 # downloads yet" — in the visitor's language.
 HOLDING = {
     "sourcerer": "Freally Sourcerer",
-    "teleprompt": "Freally Teleprompt",
     "file-manager": "Freally File Manager",
     "capture": "Freally Capture",
 }
