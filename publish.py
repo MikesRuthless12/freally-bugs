@@ -1,4 +1,4 @@
-"""Publishes the four Freally docs sites to the public site repository.
+"""Publishes the eight Freally docs sites to the public site repository.
 
     .venv\\Scripts\\python publish.py            build, commit and push if anything changed
     .venv\\Scripts\\python publish.py --dry      build only, and say what would change
@@ -13,8 +13,9 @@ The products are private (owner, 2026-09-30); their docs sites are public
     /report-kit/               the report page's script, styles and 18 languages
 
 ⛔ Each site is taken from what its repository has PUSHED (`git archive` of the
-ref below), never from a working tree, so nothing uncommitted is ever public.
-MIDI Master's internal runbooks stay out.
+branch below, fetched from GitHub into a bare mirror in ~/.freally-bugs/sources),
+never from a working tree, so nothing uncommitted is ever public. The products'
+internal documents stay out (each site's `exclude`).
 """
 
 import io
@@ -27,52 +28,82 @@ import sys
 import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORKSPACE = os.path.dirname(HERE)
 KIT = os.path.join(HERE, "site-kit")
 PAGES = os.path.join(os.path.expanduser("~"), ".freally-bugs", "pages")
-PUBLIC = "https://github.com/MikesRuthless12/mikesruthless12.github.io.git"
+# Where each product's repository is mirrored (bare, one commit deep): the site
+# comes from GitHub itself, so the publisher needs no checkout of any product.
+SOURCES = os.path.join(os.path.expanduser("~"), ".freally-bugs", "sources")
+GITHUB = "https://github.com/MikesRuthless12/"
+PUBLIC = GITHUB + "mikesruthless12.github.io.git"
 DOMAIN = "freallyproducts.com"
 
 SITES = {
     "flipcopy": {
         "name": "Freally Flipcopy",
-        "repo": os.path.join(WORKSPACE, "Freally Flipcopy", "docs"),
+        # Flipcopy's docs site is a repository of its own (its `docs/`).
+        "repo": "freally-flipcopy-site",
         "branch": "main",
         "path": "",
         "exclude": (".gitignore", ".gitattributes"),
     },
     "midi-master": {
         "name": "Freally MIDI Master",
-        "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
+        "repo": "freally-midi-master",
         "branch": "main",
         "path": "docs",
         "exclude": ("runbooks/release.md", "runbooks/macos-typecheck.md"),
     },
     "oscillate": {
         "name": "Freally Oscillate",
-        "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
+        "repo": "freally-oscillate",
         "branch": "rc/1.0.0",
         "path": "docs",
         "exclude": (),
     },
     "unloop": {
         "name": "Freally Unloop",
-        "repo": os.path.join(WORKSPACE, "Freally Unloop"),
+        "repo": "freally-unloop",
+        "branch": "main",
+        "path": "docs",
+        "exclude": (),
+    },
+    # ⛔ The four that had a holding page until their sites were rebuilt in
+    # Flipcopy's design (owner, 2026-10-02: every Freally site is one design).
+    "sourcerer": {
+        "name": "Freally Sourcerer",
+        "repo": "freally-sourcerer",
+        "branch": "main",
+        "path": "docs",
+        "exclude": (),
+    },
+    "teleprompt": {
+        "name": "Freally Teleprompt",
+        "repo": "freally-teleprompt",
+        "branch": "main",
+        "path": "docs",
+        "exclude": (),
+    },
+    "file-manager": {
+        "name": "Freally File Manager",
+        "repo": "freally-file-manager",
+        "branch": "main",
+        "path": "docs",
+        "exclude": (),
+    },
+    "capture": {
+        "name": "Freally Capture",
+        "repo": "freally-capture",
         "branch": "main",
         "path": "docs",
         "exclude": (),
     },
 }
 
-# ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
-# page — the product's name and "documentation is coming soon; there are no
-# downloads yet" — in the visitor's language.
-HOLDING = {
-    "sourcerer": "Freally Sourcerer",
-    "teleprompt": "Freally Teleprompt",
-    "file-manager": "Freally File Manager",
-    "capture": "Freally Capture",
-}
+# ⚠ A product whose docs site is not built yet gets a holding page — the
+# product's name and "documentation is coming soon; there are no downloads
+# yet" in the visitor's language — and its report page (owner, 2026-10-01).
+# Every product has its site now; a new one starts here.
+HOLDING = {}
 
 # The 18 languages, English first, as the apps ship them.
 LANGS = [
@@ -133,24 +164,48 @@ def strings():
     )
 
 
+def mirror(spec):
+    """A bare mirror of the product's repository with its site's branch, fetched now."""
+    path = os.path.join(SOURCES, spec["repo"] + ".git")
+    if not os.path.isdir(path):
+        os.makedirs(path)
+        git("init", "-q", "--bare", path)
+    branch = spec["branch"]
+    git(
+        "fetch",
+        "-q",
+        "--depth",
+        "1",
+        "--force",
+        GITHUB + spec["repo"] + ".git",
+        f"+refs/heads/{branch}:refs/heads/{branch}",
+        cwd=path,
+    )
+    return path
+
+
 def site(product, spec):
-    """(files, ref) for one product: {relative path: bytes} from its pushed branch."""
-    git("fetch", "-q", "origin", spec["branch"], cwd=spec["repo"])
-    ref = f"origin/{spec['branch']}"
-    commit = git("rev-parse", "--short", ref, cwd=spec["repo"]).strip()
+    """(files, commit) for one product: {relative path: bytes} from its pushed branch."""
+    repo = mirror(spec)
+    ref = f"refs/heads/{spec['branch']}"
+    commit = git("rev-parse", "--short", ref, cwd=repo).strip()
     args = ["archive", ref] + ([spec["path"]] if spec["path"] else [])
-    archive = tarfile.open(fileobj=io.BytesIO(git(*args, cwd=spec["repo"], binary=True)))
+    archive = tarfile.open(fileobj=io.BytesIO(git(*args, cwd=repo, binary=True)))
     files = {}
     prefix = spec["path"] + "/" if spec["path"] else ""
     for member in archive.getmembers():
         if not member.isfile():
             continue
         name = member.name[len(prefix):] if member.name.startswith(prefix) else member.name
-        if name in spec["exclude"]:
+        if name in spec["exclude"] or any(
+            name.startswith(entry) for entry in spec["exclude"] if entry.endswith("/")
+        ):
             continue
         files[name] = archive.extractfile(member).read()
-    if "index.html" not in files:
-        sys.exit(f"{product}: {ref} has no docs/index.html")
+    # The landing page and the report page both show the product's icon from here.
+    for needed in ("index.html", "favicon-192.png"):
+        if needed not in files:
+            sys.exit(f"{product}: {spec['repo']} {spec['branch']} has no {prefix}{needed}")
     return files, commit
 
 
