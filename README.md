@@ -1,7 +1,7 @@
 # Freally Bugs
 
-How bug reports for the four Freally apps — Flipcopy, MIDI Master, Oscillate and
-Unloop — reach the developer. Private; All Rights Reserved.
+How bug reports for the eight Freally apps (Flipcopy, MIDI Master, Oscillate,
+Unloop, Sourcerer, File Manager, Teleprompt and Capture) reach the developer. Private; All Rights Reserved.
 
 ## The design (owner, 2026-10-01)
 
@@ -31,9 +31,9 @@ Unloop — reach the developer. Private; All Rights Reserved.
 | `backend/` | the Flask app PythonAnywhere runs: `reports.py` (check, sign, store), `emailcheck.py`, `notify.py`, `flask_app.py`, `tests/` |
 | `shared/email-cases.json` | the email rules' cases, shared by the backend and the report page |
 | `deploy.py` | uploads the backend and its config, reloads, checks `/api/health` |
-| `site-kit/` | the report page (`report.html`, `report.js`, `report.css`, `emailcheck.js`) and its 18 languages (`i18n/`), plus the landing page and the holding page (`holding.html`, `holding.js`) for the products whose docs aren't built yet. Their icons are in `icons/<product>/` |
+| `site-kit/` | the report page (`report.html`, `report.js`, `report.css`, `emailcheck.js`) and its 18 languages (`i18n/`), plus the holding page (`holding.html`, `holding.js`) for a product whose docs aren't built yet. The main site at the domain root is its own repository, `MikesRuthless12/freally-home`. Their icons are in `icons/<product>/` |
 | `icons/make_icons.py` | every app's icon set from the owner's icon masters: Tauri desktop (png, ico, icns), the Windows Store tiles, Android, iOS and web favicons. It writes them into each app's repo and into the holding pages' icons. Run `python icons/make_icons.py` after a master changes |
-| `publish.py` | rebuilds the public site repo (`mikesruthless12.github.io`) from each product's pushed docs plus the report kit, and pushes |
+| `publish.py` | rebuilds the public site repo (`mikesruthless12.github.io`, served at freallyproducts.com) from the main site's and each product's pushed branch plus the report kit, and pushes |
 | `dashboard/` | the triage dashboard: `dashboard.py` serves it on 127.0.0.1; triage keeps the report locally, writes Fixed into the product's CHANGELOG.md, and deletes it from the server |
 | `live_check.py` | files a signed report per product on the live server, proves a tampered one is refused, deletes them |
 
