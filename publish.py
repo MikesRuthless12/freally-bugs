@@ -31,7 +31,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WORKSPACE = os.path.dirname(HERE)
 KIT = os.path.join(HERE, "site-kit")
 PAGES = os.path.join(os.path.expanduser("~"), ".freally-bugs", "pages")
-PUBLIC = "https://github.com/MikesRuthless12/mikesruthless12.github.io.git"
+PUBLIC_REPO = "MikesRuthless12/mikesruthless12.github.io"
+PUBLIC = f"https://github.com/{PUBLIC_REPO}.git"
 DOMAIN = "freallyproducts.com"
 
 # The main site at the domain root (owner, 2026-10-02): its own private
@@ -229,6 +230,49 @@ def site(product, spec):
     return files, commit
 
 
+# ⛔⛔ NO DOWNLOADS (owner, 2026-10-05: "do not publish the download links"; no
+# site offers one before its product's 1.0). Whatever a site's own gates say,
+# the public tree is refused when anything in it links an installer or an
+# archive, a GitHub release, an <a download>, a download page, or a link or
+# button labelled Download. A sentence saying there are no downloads is not a
+# link, and passes.
+DOWNLOAD_LINKS = (
+    (
+        "an installer or archive",
+        re.compile(
+            rb"""(?:href|src|url)\s*[=:(]\s*["'`]?[^"'`)\s>]*\.(?:exe|msi|msix|dmg|pkg|zip|7z|tar\.gz|tgz|appimage|deb|rpm|vst3|clap|component|snap|flatpak)(?:[?#][^"'`)\s>]*)?["'`)\s>]""",
+            re.I,
+        ),
+    ),
+    ("a GitHub release", re.compile(rb"github\.com/[^\"'`\s<>)]*/releases", re.I)),
+    ("an <a download>", re.compile(rb"<a\b[^>]*\sdownload(?:\s*=|[\s>])", re.I)),
+    ("a download page", re.compile(rb"""href\s*=\s*["'][^"']*download[^"']*["']""", re.I)),
+    ("a Download button", re.compile(rb"<(?:a|button)\b[^>]*>\s*(?:<[^>]+>\s*)*download\b", re.I)),
+)
+PAGE_TEXT = re.compile(r"\.(html?|js|mjs|json|css|txt|xml|webmanifest)$", re.I)
+
+
+def check_no_downloads(root):
+    """Refuse the whole publish if any page under `root` offers a download."""
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in names:
+            if not PAGE_TEXT.search(name):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, "rb") as handle:
+                data = handle.read()
+            for what, pattern in DOWNLOAD_LINKS:
+                match = pattern.search(data)
+                if match:
+                    git("checkout", "-q", "--", ".", cwd=PAGES)
+                    git("clean", "-q", "-fd", cwd=PAGES)
+                    sys.exit(
+                        f"{os.path.relpath(path, root)} offers a download ({what}: "
+                        f"{match.group(0)[:80]!r}): nothing is published"
+                    )
+
+
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as handle:
@@ -291,6 +335,7 @@ def main():
             shutil.copy(os.path.join(icons, icon), os.path.join(folder, icon))
         print(f"{product}: holding page")
 
+    check_no_downloads(PAGES)
     git("add", "-A", cwd=PAGES)
     changed = git("status", "--porcelain", cwd=PAGES).strip()
     if not changed:
@@ -305,11 +350,19 @@ def main():
         "commit",
         "-q",
         "-m",
-        "Publish the docs sites\n\n" + "\n".join(sources),
+        "Publish the docs sites [skip ci]\n\n" + "\n".join(sources),
         cwd=PAGES,
     )
     git("push", "-q", "origin", "main", cwd=PAGES)
-    print("pushed; GitHub Pages rebuilds in a minute")
+    # ⚠ [skip ci] on every commit (owner, 2026-10-05: "[skip ci] for all repos")
+    # can also skip GitHub's own Pages run on the push, so the build is asked
+    # for by name: a Pages build of the pushed branch, not a CI run.
+    subprocess.run(
+        ["gh", "api", "-X", "POST", f"repos/{PUBLIC_REPO}/pages/builds"],
+        check=True,
+        capture_output=True,
+    )
+    print("pushed, and a Pages build asked for; the site updates in a minute")
 
 
 if __name__ == "__main__":
