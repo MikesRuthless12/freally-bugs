@@ -354,15 +354,10 @@ def main():
         cwd=PAGES,
     )
     git("push", "-q", "origin", "main", cwd=PAGES)
-    # ⚠ [skip ci] on every commit (owner, 2026-10-05: "[skip ci] for all repos")
-    # can also skip GitHub's own Pages run on the push, so the build is asked
-    # for by name: a Pages build of the pushed branch, not a CI run.
-    subprocess.run(
-        ["gh", "api", "-X", "POST", f"repos/{PUBLIC_REPO}/pages/builds"],
-        check=True,
-        capture_output=True,
-    )
-    print("pushed, and a Pages build asked for; the site updates in a minute")
+    # [skip ci] on every commit (owner, 2026-10-05: "[skip ci] for all repos")
+    # does not stop GitHub's own Pages build of the push: c1d3d64 carried it
+    # and was built and deployed (2026-10-05). So nothing more is asked for.
+    print("pushed; GitHub Pages rebuilds in a minute")
 
 
 if __name__ == "__main__":
