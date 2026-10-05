@@ -70,6 +70,40 @@ KEYS_ALL = KEYS_ALL + ["kit.changelog.unreleased"]
 for code in L:
     L[code] = L[code] + [UNRELEASED[code]]
 
+# The numbers band's lead, for a site that gives none of its own: every band
+# carries its [By the numbers] label and a lead, so no site's band differs.
+NUMBERS_LEAD = {"en": "Every figure is counted from the app itself. Nothing is estimated, and nothing is rounded up.", "ar": "كل رقم محسوب من التطبيق نفسه. لا شيء مُقدَّر، ولا شيء مُقرَّب إلى الأعلى.", "de": "Jede Zahl ist aus der App selbst gezählt. Nichts ist geschätzt, nichts aufgerundet.", "es": "Cada cifra se cuenta a partir de la propia aplicación. Nada es una estimación y nada se redondea al alza.", "fr": "Chaque chiffre est compté à partir de l’application elle-même. Rien n’est estimé, rien n’est arrondi à la hausse.", "hi": "हर आँकड़ा ऐप से ही गिना गया है। कुछ भी अनुमानित नहीं है, और कुछ भी बढ़ाकर पूर्णांकित नहीं किया गया है।", "id": "Setiap angka dihitung dari aplikasinya sendiri. Tidak ada yang diperkirakan, dan tidak ada yang dibulatkan ke atas.", "it": "Ogni cifra è contata dall’app stessa. Niente è stimato e niente è arrotondato per eccesso.", "ja": "どの数字もアプリそのものから数えたものです。推定も切り上げもしていません。", "ko": "모든 수치는 앱 자체에서 센 것입니다. 추정한 것도, 올려 잡은 것도 없습니다.", "nl": "Elk getal is geteld uit de app zelf. Niets is geschat en niets is naar boven afgerond.", "pl": "Każda liczba jest policzona w samej aplikacji. Nic nie jest szacowane ani zaokrąglane w górę.", "pt-BR": "Cada número é contado a partir do próprio app. Nada é estimado e nada é arredondado para cima.", "ru": "Каждая цифра подсчитана по самому приложению. Ничего не оценено на глаз и ничего не округлено в большую сторону.", "tr": "Her rakam uygulamanın kendisinden sayılmıştır. Hiçbir şey tahmin edilmemiş, hiçbir şey yukarı yuvarlanmamıştır.", "uk": "Кожну цифру пораховано за самим застосунком. Нічого не оцінено на око і нічого не округлено в більший бік.", "vi": "Mỗi con số đều được đếm từ chính ứng dụng. Không có gì là ước tính, và không có gì được làm tròn lên.", "zh-CN": "每个数字都是从应用本身数出来的。没有估算，也没有向上取整。"}
+KEYS_ALL = KEYS_ALL + ["kit.numbers.lead"]
+for code in L:
+    L[code] = L[code] + [NUMBERS_LEAD[code]]
+
+# The Limits section's first card (<kit-states>): what each ladder state means,
+# for the states this site's ladder uses — one card, the same on every site.
+STATES_TITLE = {"en": "What the states mean", "ar": "ماذا تعني الحالات", "de": "Was die Zustände bedeuten", "es": "Qué significa cada estado", "fr": "Ce que signifient les états", "hi": "स्थितियों का अर्थ", "id": "Arti setiap status", "it": "Cosa significano gli stati", "ja": "各状態の意味", "ko": "상태의 의미", "nl": "Wat de statussen betekenen", "pl": "Co oznaczają stany", "pt-BR": "O que cada estado significa", "ru": "Что означают состояния", "tr": "Durumların anlamı", "uk": "Що означають стани", "vi": "Ý nghĩa của các trạng thái", "zh-CN": "各状态的含义"}
+KEYS_ALL = KEYS_ALL + ["kit.states.title"]
+for code in L:
+    L[code] = L[code] + [STATES_TITLE[code]]
+STATES_DONE = {"en": "built and tagged, but not a download on this site", "ar": "مبنيّ وموسوم، لكنه ليس تنزيلًا على هذا الموقع", "de": "gebaut und getaggt, aber kein Download auf dieser Website", "es": "compilada y etiquetada, pero no es una descarga en este sitio", "fr": "construite et étiquetée, mais pas un téléchargement sur ce site", "hi": "बना और टैग किया गया, पर इस साइट पर डाउनलोड नहीं", "id": "sudah dibangun dan diberi tag, tetapi bukan unduhan di situs ini", "it": "compilata ed etichettata, ma non un download su questo sito", "ja": "ビルドしてタグ付け済み。ただし、このサイトからのダウンロードではありません", "ko": "빌드하고 태그까지 달았지만, 이 사이트에서 내려받을 수는 없음", "nl": "gebouwd en getagd, maar geen download op deze site", "pl": "zbudowana i otagowana, ale nie do pobrania z tej strony", "pt-BR": "compilada e marcada, mas não é um download neste site", "ru": "собрана и помечена тегом, но не скачивается с этого сайта", "tr": "derlendi ve etiketlendi, ama bu sitede indirilebilir değil", "uk": "зібрана й позначена тегом, але не завантажується з цього сайту", "vi": "đã dựng và gắn thẻ, nhưng không phải bản tải xuống trên trang này", "zh-CN": "已构建并打上标签，但本站不提供下载"}
+KEYS_ALL = KEYS_ALL + ["kit.states.done"]
+for code in L:
+    L[code] = L[code] + [STATES_DONE[code]]
+STATES_PLANNED = {"en": "still to be built", "ar": "لم يُبنَ بعد", "de": "noch zu bauen", "es": "aún por construir", "fr": "encore à construire", "hi": "अभी बनना बाकी है", "id": "masih akan dibangun", "it": "ancora da costruire", "ja": "これから作ります", "ko": "아직 만들어야 함", "nl": "nog te bouwen", "pl": "jeszcze do zbudowania", "pt-BR": "ainda a construir", "ru": "ещё предстоит сделать", "tr": "henüz yapılacak", "uk": "ще треба зробити", "vi": "vẫn chưa được xây dựng", "zh-CN": "尚待构建"}
+KEYS_ALL = KEYS_ALL + ["kit.states.planned"]
+for code in L:
+    L[code] = L[code] + [STATES_PLANNED[code]]
+STATES_GOAL = {"en": "the version the road leads to", "ar": "الإصدار الذي يقود إليه الطريق", "de": "die Version, zu der der Weg führt", "es": "la versión a la que lleva el camino", "fr": "la version à laquelle mène la route", "hi": "वह संस्करण जिस तक यह रास्ता जाता है", "id": "versi yang menjadi tujuan jalan ini", "it": "la versione a cui porta la strada", "ja": "この道の行き着く先のバージョン", "ko": "이 길이 향하는 버전", "nl": "de versie waar de weg naartoe leidt", "pl": "wersja, do której prowadzi ta droga", "pt-BR": "a versão a que o caminho leva", "ru": "версия, к которой ведёт этот путь", "tr": "yolun vardığı sürüm", "uk": "версія, до якої веде цей шлях", "vi": "phiên bản mà con đường này hướng tới", "zh-CN": "这条路通往的版本"}
+KEYS_ALL = KEYS_ALL + ["kit.states.goal"]
+for code in L:
+    L[code] = L[code] + [STATES_GOAL[code]]
+STATES_LATER = {"en": "after that, and not yet scheduled", "ar": "بعد ذلك، ولم يُجدوَل بعد", "de": "danach, und noch nicht eingeplant", "es": "después, y aún sin fecha", "fr": "ensuite, et pas encore planifié", "hi": "उसके बाद, और अभी तय नहीं", "id": "setelah itu, dan belum dijadwalkan", "it": "dopo, e non ancora in programma", "ja": "その後。まだ予定は決まっていません", "ko": "그 이후, 아직 일정 없음", "nl": "daarna, en nog niet ingepland", "pl": "później, jeszcze bez terminu", "pt-BR": "depois disso, e ainda sem data", "ru": "потом, и ещё не запланировано", "tr": "sonrası, henüz planlanmadı", "uk": "потім, і ще не заплановано", "vi": "sau đó, và chưa được lên lịch", "zh-CN": "之后，尚未排期"}
+KEYS_ALL = KEYS_ALL + ["kit.states.later"]
+for code in L:
+    L[code] = L[code] + [STATES_LATER[code]]
+STATES_LADDER = {"en": "See every rung of the road", "ar": "شاهد كل درجة على الطريق", "de": "Alle Stufen des Wegs ansehen", "es": "Ver cada peldaño del camino", "fr": "Voir chaque échelon de la route", "hi": "रास्ते का हर पड़ाव देखें", "id": "Lihat setiap anak tangga di jalan ini", "it": "Vedi ogni gradino della strada", "ja": "道のりのすべての段階を見る", "ko": "길의 모든 단계 보기", "nl": "Bekijk elke trede van de weg", "pl": "Zobacz każdy szczebel drogi", "pt-BR": "Ver cada degrau do caminho", "ru": "Посмотреть все ступени пути", "tr": "Yolun her basamağını gör", "uk": "Переглянути всі щаблі шляху", "vi": "Xem mọi nấc trên con đường", "zh-CN": "查看这条路的每一级"}
+KEYS_ALL = KEYS_ALL + ["kit.states.ladder"]
+for code in L:
+    L[code] = L[code] + [STATES_LADDER[code]]
+
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kit", "i18n")
 os.makedirs(out, exist_ok=True)
 for code, values in L.items():
