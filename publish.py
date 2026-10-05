@@ -17,6 +17,7 @@ ref below), never from a working tree, so nothing uncommitted is ever public.
 MIDI Master's internal runbooks stay out.
 """
 
+import hashlib
 import io
 import json
 import os
@@ -40,7 +41,7 @@ HOME = {
     "repo": os.path.join(WORKSPACE, "Freally Home"),
     "branch": "main",
     "path": "",
-    "exclude": ("README.md", ".gitignore", "scripts/build-i18n.mjs"),
+    "exclude": ("README.md", ".gitignore", ".gitattributes"),
 }
 
 SITES = {
@@ -57,9 +58,8 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": ("runbooks/release.md", "runbooks/macos-typecheck.md"),
-        # ⚠ HELD at the live commit: main's tip is a WIP "English only, not
-        # finished" site pushed 2026-10-02 10:47. Drop the pin once main is whole.
-        "ref": "8513c520",
+        # The WIP "English only" site of 2026-10-02 was finished on top
+        # (2026-10-05, the site kit): main is whole again, so no pin.
     },
     "oscillate": {
         "name": "Freally Oscillate",
@@ -74,9 +74,8 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": (),
-        # ⚠ HELD at the live commit: main's tip carries a WIP "English only,
-        # not finished" site (9d3f7bd, 2026-10-02) that drops 17 languages.
-        "ref": "a770ae1",
+        # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
+        # kit, all 18 languages back (2026-10-05): no pin.
     },
     # The four newer apps move here from HOLDING as their sites are rebuilt in
     # Flipcopy's design (owner, 2026-10-02).
@@ -178,6 +177,34 @@ def strings():
     )
 
 
+# ⛔⛔ THE SITE KIT (owner, 2026-10-04: "ensure all docs sites are the same
+# across the board"): every site carries site-kit/kit whole, byte for byte
+# (text compared with CRLF folded to LF, as kit/build.mjs hashes it). A site
+# whose kit differs is refused here — re-sync it (site-kit/sync-kit.mjs),
+# rebuild, commit and push — so the public pages can never drift apart.
+KIT_MANIFEST = os.path.join(HERE, "site-kit", "kit", "manifest.json")
+KIT_TEXT = re.compile(r"\.(css|js|mjs|json|svg|txt|md|html)$")
+
+
+def kit_hash(name, data):
+    if KIT_TEXT.search(name):
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_kit(product, files):
+    with open(KIT_MANIFEST, encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    for name, digest in manifest["files"].items():
+        got = files.get("kit/" + name)
+        if got is None:
+            sys.exit(f"{product}: its site has no kit/{name} — sync the site kit and push")
+        if kit_hash(name, got) != digest:
+            sys.exit(
+                f"{product}: kit/{name} differs from the site kit {manifest['version']} — sync it and push"
+            )
+
+
 def site(product, spec):
     """(files, ref) for one product: {relative path: bytes} from its pushed branch."""
     git("fetch", "-q", "origin", spec["branch"], cwd=spec["repo"])
@@ -198,6 +225,7 @@ def site(product, spec):
         files[name] = archive.extractfile(member).read()
     if "index.html" not in files:
         sys.exit(f"{product}: {ref} has no docs/index.html")
+    check_kit(product, files)
     return files, commit
 
 
