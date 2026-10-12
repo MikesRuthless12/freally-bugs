@@ -58,7 +58,15 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
         "branch": "main",
         "path": "docs",
-        "exclude": ("runbooks/release.md", "runbooks/macos-typecheck.md"),
+        # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
+        # publish private docs to the docs sites").
+        "exclude": (
+            "runbooks/release.md",
+            "runbooks/macos-typecheck.md",
+            "runbooks/crash.md",
+            "dataset-protocol.md",
+            "daw-matrix.md",
+        ),
         # The WIP "English only" site of 2026-10-02 was finished on top
         # (2026-10-05, the site kit): main is whole again, so no pin.
     },
@@ -67,14 +75,14 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
         "branch": "rc/1.0.0",
         "path": "docs",
-        "exclude": (),
+        "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
     "unloop": {
         "name": "Freally Unloop",
         "repo": os.path.join(WORKSPACE, "Freally Unloop"),
         "branch": "main",
         "path": "docs",
-        "exclude": (),
+        "exclude": ("dataset-protocol.md",),  # internal (owner, 2026-10-12)
         # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
         # kit, all 18 languages back (2026-10-05): no pin.
     },
