@@ -75,6 +75,10 @@ PRODUCTS = {
     # "i want this: …\Freally\images\freally-logo - to be my favicon for the
     # freallyproducts.com's main site"); a JPEG with a checkerboard baked in
     "freally": ("Freally", "images/freally-logo.jpg", "light"),
+    # the two newest apps (owner, 2026-10-13: "the icons are in "images" folder
+    # under "freally-icon""), already transparent; each repo makes its own app icons
+    "handscore": ("Freally Handscore", "images/freally-icon.png", None),
+    "takelight": ("Freally Takelight", "images/freally-icon.png", None),
 }
 
 # Where each set goes in each repo. Every path is one the repo already ships,
@@ -121,6 +125,9 @@ INSTALL = {
     # only the website's set, in site-kit/icons/freally: publish.py puts it at
     # the root of freallyproducts.com
     "freally": {"tauri": [], "launchers": []},
+    # only the holding page's set, in site-kit/icons/<product>
+    "handscore": {"tauri": [], "launchers": []},
+    "takelight": {"tauri": [], "launchers": []},
 }
 
 TAURI_PNGS = {"32x32.png": 32, "64x64.png": 64, "128x128.png": 128, "128x128@2x.png": 256, "icon.png": 512}
