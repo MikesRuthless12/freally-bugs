@@ -44,6 +44,8 @@ PRODUCTS = (
     "teleprompt",
     "file-manager",
     "capture",
+    # owner, 2026-10-13: "do the crash-report key" (Freally Handscore's SLUG)
+    "handscore",
 )
 KINDS = ("crash", "panic", "error")
 
