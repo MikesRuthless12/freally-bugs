@@ -66,6 +66,9 @@ SITES = {
             "runbooks/crash.md",
             "dataset-protocol.md",
             "daw-matrix.md",
+            # the dataset's sources: how the app was made stays private (owner,
+            # 2026-10-13); the About screen keeps the attributions licences require
+            "credits.md",
         ),
         # The WIP "English only" site of 2026-10-02 was finished on top
         # (2026-10-05, the site kit): main is whole again, so no pin.
