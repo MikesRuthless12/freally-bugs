@@ -125,6 +125,9 @@ SITES = {
 # page — the product's name and "documentation is coming soon; there are no
 # downloads yet" — in the visitor's language.
 HOLDING = {
+    # in the family since 2026-10-12; each moves to SITES when its site is published
+    "handscore": "Freally Handscore",
+    "takelight": "Freally Takelight",
 }
 
 # The 18 languages, English first, as the apps ship them.
