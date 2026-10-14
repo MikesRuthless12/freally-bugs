@@ -89,6 +89,17 @@ SITES = {
         # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
         # kit, all 18 languages back (2026-10-05): no pin.
     },
+    # Out of HOLDING 2026-10-14 (owner, 2026-10-13: "publish Handscore's docs
+    # site after Phase 1 gets completely done"; Phase 1 closed at v0.2.0).
+    # ⛔ Only docs/site/: the rest of docs/ is the private planning set, which
+    # is gitignored and never in an archive anyway.
+    "handscore": {
+        "name": "Freally Handscore",
+        "repo": os.path.join(WORKSPACE, "Freally Handscore"),
+        "branch": "main",
+        "path": "docs/site",
+        "exclude": (),
+    },
     # The four newer apps move here from HOLDING as their sites are rebuilt in
     # Flipcopy's design (owner, 2026-10-02).
     "teleprompt": {
@@ -129,7 +140,6 @@ SITES = {
 # downloads yet" — in the visitor's language.
 HOLDING = {
     # in the family since 2026-10-12; each moves to SITES when its site is published
-    "handscore": "Freally Handscore",
     "takelight": "Freally Takelight",
 }
 
