@@ -46,6 +46,8 @@ PRODUCTS = (
     "capture",
     # owner, 2026-10-13: "do the crash-report key" (Freally Handscore's SLUG)
     "handscore",
+    # owner, 2026-10-14: "register + deploy" (Freally Takelight's SLUG)
+    "takelight",
 )
 KINDS = ("crash", "panic", "error")
 

@@ -1,8 +1,8 @@
 # Freally Bugs
 
-How bug reports for the nine Freally apps that file them (Flipcopy, MIDI Master,
-Oscillate, Unloop, Sourcerer, File Manager, Teleprompt, Capture and Handscore)
-reach the developer. Private; All Rights Reserved.
+How bug reports for the ten Freally apps that file them (Flipcopy, MIDI Master,
+Oscillate, Unloop, Sourcerer, File Manager, Teleprompt, Capture, Handscore and
+Takelight) reach the developer. Private; All Rights Reserved.
 
 ## The design (owner, 2026-10-01)
 
