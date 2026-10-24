@@ -1,3 +1,7 @@
 # The Freally UI kit is hashed byte for byte by every app (check-ui-kit.mjs):
 # git must never rewrite its line endings.
 ui-kit/** -text
+
+# The cursor kit, the same (check-cursor-kit.mjs), and the sites' copy it makes.
+cursor-kit/kit/** -text
+cursor-kit/site/** -text
