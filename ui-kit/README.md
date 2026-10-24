@@ -23,6 +23,8 @@ Each block holds:
 
 The hardware set itself (keys, knobs, faders, sliders, switches) is the Freally playbook's Blender renders, drawn by Flipcopy's components. It is not in this kit.
 
+The cursor (a ring with a dot at its heart, the owner's of 2026-10-23) is not in this kit either. It has its own kit, `Freally Bugs/cursor-kit`, with its own sync and gate.
+
 ## The rules
 
 - ⛔ **Two themes, no skins.** The app writes `html[data-theme]` from the producer's choice. There is no colour-scheme media query: the OS changes nothing on its own. An app that offers *System* resolves it and writes the attribute.

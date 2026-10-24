@@ -332,6 +332,10 @@ def main():
     os.makedirs(os.path.join(PAGES, "report-kit"), exist_ok=True)
     for name in ("report.js", "report.css", "emailcheck.js", "holding.js"):
         shutil.copy(os.path.join(KIT, name), os.path.join(PAGES, "report-kit", name))
+    # the fleet cursor (owner, 2026-10-23) on the report and holding pages too,
+    # the site kit's own copy
+    for name in ("cursor.js", "cursor.css"):
+        shutil.copy(os.path.join(KIT, "kit", name), os.path.join(PAGES, "report-kit", name))
     write(os.path.join(PAGES, "report-kit", "report-strings.js"), report_strings)
 
     sources = [f"home {home_commit}"]
