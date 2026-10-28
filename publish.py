@@ -150,6 +150,7 @@ SITES = {
             "src/documentation.html",
             "src/features.html",
             "src/index.html",
+            "src/roster.html",
         ),
     },
 }
