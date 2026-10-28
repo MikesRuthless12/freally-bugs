@@ -133,14 +133,32 @@ SITES = {
         "path": "docs",
         "exclude": ("local-security-tooling.md", "manual.md"),
     },
+    # Out of HOLDING 2026-10-28 (owner, 2026-10-28: "publish it", after Phase
+    # 4.6 closed at v0.5.6). ⛔ Its docs/ also holds what isn't the site: the
+    # private chain protocol and credits, the disclaimer's Markdown, a runbook
+    # and the pages' sources (its scripts/lib/site.mjs PUBLISHED is the site).
+    "takelight": {
+        "name": "Freally Takelight",
+        "repo": os.path.join(WORKSPACE, "Freally Takelight"),
+        "branch": "main",
+        "path": "docs",
+        "exclude": (
+            "chain-protocol.md",
+            "credits.md",
+            "legal/disclaimer.md",
+            "runbooks/crash.md",
+            "src/documentation.html",
+            "src/features.html",
+            "src/index.html",
+        ),
+    },
 }
 
 # ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
 # page — the product's name and "documentation is coming soon; there are no
 # downloads yet" — in the visitor's language.
 HOLDING = {
-    # in the family since 2026-10-12; each moves to SITES when its site is published
-    "takelight": "Freally Takelight",
+    # each moves to SITES when its site is published
 }
 
 # The 18 languages, English first, as the apps ship them.
