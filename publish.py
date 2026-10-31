@@ -73,10 +73,15 @@ SITES = {
         # The WIP "English only" site of 2026-10-02 was finished on top
         # (2026-10-05, the site kit): main is whole again, so no pin.
     },
+    # 2026-10-30 (owner: "update the docs site with Oscillate's new changelog";
+    # "update this on the Home site for Oscillate"): off the shelved
+    # rc/1.0.0 and onto the merge's newest pushed rung, v0.8.0 (Phase M2) — the
+    # merged ladder and the 0.7.0 and 0.8.0 changelog, in 18 languages. Each
+    # later rung moves this to its own branch.
     "oscillate": {
         "name": "Freally Oscillate",
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
-        "branch": "rc/1.0.0",
+        "branch": "merge/m2-bundled-plugins",
         "path": "docs",
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
