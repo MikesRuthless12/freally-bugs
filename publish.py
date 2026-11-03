@@ -75,13 +75,13 @@ SITES = {
     },
     # 2026-10-30 (owner: "update the docs site with Oscillate's new changelog";
     # "update this on the Home site for Oscillate"): off the shelved
-    # rc/1.0.0 and onto the merge's newest pushed rung, v0.9.0 (Phase M3, the
-    # stage) — the merged ladder and the changelog through 0.9.0, in 18
+    # rc/1.0.0 and onto the merge's newest pushed rung, v0.10.0 (Phase M4,
+    # sheets) — the merged ladder and the changelog through 0.10.0, in 18
     # languages. Each later rung moves this to its own branch.
     "oscillate": {
         "name": "Freally Oscillate",
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
-        "branch": "merge/m3-stage",
+        "branch": "merge/m4-sheets",
         "path": "docs",
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
