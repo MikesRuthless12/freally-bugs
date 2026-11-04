@@ -77,7 +77,8 @@ SITES = {
     # "update this on the Home site for Oscillate"): off the shelved
     # rc/1.0.0 and onto the merge's newest pushed branch: Phase M5's
     # (lessons), whose first commit marks v0.6.0 and v0.6.5 done (owner,
-    # 2026-11-04) — the changelog through 0.10.0, in 18 languages. Each
+    # 2026-11-04), and whose close (Phases M5 and M6, one closeout) is the
+    # rung v0.12.0 — the changelog through 0.12.0, in 18 languages. Each
     # later rung moves this to its own branch.
     "oscillate": {
         "name": "Freally Oscillate",
