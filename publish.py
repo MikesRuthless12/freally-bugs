@@ -77,13 +77,15 @@ SITES = {
     # "update this on the Home site for Oscillate"): off the shelved
     # rc/1.0.0 and onto the merge's newest pushed branch: Phase M5's
     # (lessons), whose first commit marks v0.6.0 and v0.6.5 done (owner,
-    # 2026-11-04), and whose close (Phases M5 and M6, one closeout) is the
-    # rung v0.12.0 — the changelog through 0.12.0, in 18 languages. Each
-    # later rung moves this to its own branch.
+    # 2026-11-04), and whose close (Phases M5 and M6, one closeout) was the
+    # rung v0.12.0. Since 2026-11-10 (owner: "yes publish it"): Phases M7 to
+    # M10's branch, closed as the rung v0.16.0 (c8db7456): the changelog
+    # through 0.16.0, in 18 languages. Each later rung moves this to its own
+    # branch.
     "oscillate": {
         "name": "Freally Oscillate",
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
-        "branch": "merge/m5-lessons",
+        "branch": "merge/m7-mixsir",
         "path": "docs",
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
