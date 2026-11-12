@@ -79,13 +79,15 @@ SITES = {
     # (lessons), whose first commit marks v0.6.0 and v0.6.5 done (owner,
     # 2026-11-04), and whose close (Phases M5 and M6, one closeout) was the
     # rung v0.12.0. Since 2026-11-10 (owner: "yes publish it"): Phases M7 to
-    # M10's branch, closed as the rung v0.16.0 (c8db7456): the changelog
-    # through 0.16.0, in 18 languages. Each later rung moves this to its own
-    # branch.
+    # M10's branch, closed as the rung v0.16.0 (c8db7456). Since 2026-11-12
+    # (owner, TASK-600 (h): "publish it when green"): Phase M11's branch,
+    # closed as the rung v0.17.0 (e67a7e84): the changelog through 0.17.0 and
+    # the ladder to v0.24.0, in 18 languages. Each later rung moves this to
+    # its own branch.
     "oscillate": {
         "name": "Freally Oscillate",
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
-        "branch": "merge/m7-mixsir",
+        "branch": "merge/m11-flagship-pair",
         "path": "docs",
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
