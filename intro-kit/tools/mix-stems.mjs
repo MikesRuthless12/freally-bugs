@@ -97,10 +97,16 @@ const files = readdirSync(stemsDir);
 const beatMs = 60000 / music.bpm;
 const durationMs = music.leadInMs + music.endBeat * beatMs;
 let rate = 48000;
+// ⛔ One stem per part, and a part is never mixed from a stem with nothing in it: a template
+// track of the same name once stood in for a part (MIDI Master, 2026-11-17).
 const stems = music.tracks.map((track) => {
-  const file = files.find((name) => name.endsWith(` - ${track.name}.wav`));
-  if (file === undefined) throw new Error(`no stem for ${track.name} in ${stemsDir}`);
-  const wav = readWav(join(stemsDir, file));
+  const found = files.filter((name) => name.endsWith(` - ${track.name}.wav`));
+  if (found.length === 0) throw new Error(`no stem for ${track.name} in ${stemsDir}`);
+  if (found.length > 1)
+    throw new Error(`${found.length} stems for ${track.name} in ${stemsDir} (${found.join(', ')}): render again`);
+  const wav = readWav(join(stemsDir, found[0]));
+  if (!wav.left.some((value, at) => value !== 0 || wav.right[at] !== 0))
+    throw new Error(`the stem for ${track.name} (${found[0]}) is silent`);
   rate = wav.rate;
   return { track, ...wav };
 });
