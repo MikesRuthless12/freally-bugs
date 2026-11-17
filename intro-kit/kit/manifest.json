@@ -1,9 +1,9 @@
 {
-  "version": "cadd32b98b39",
+  "version": "63c708f1254b",
   "layers": {
     "core": "55afac61ccbe",
     "scene-oscillate": "85363fa7ec11",
-    "scene-sourcerer": "22884fdb7850"
+    "scene-sourcerer": "c6902f85b588"
   },
   "files": {
     "core/intro.d.ts": "111e9162452ff2be89826d2a8a6d453cf3dec6800f25ad28e4dcf5d3a36bd099",
@@ -12,9 +12,9 @@
     "scene-oscillate/music.json": "58efa73bfd72553880add1a90716a34d832c75539fa7694c1da61bbca1d73b08",
     "scene-oscillate/scene.d.ts": "763503c92a75e6f237368c44e67345e03cb903e7dca777a3f9a2b988eaaec118",
     "scene-oscillate/scene.js": "5e7aaa06e5223dc5618f4b638ac2acdbb05952441797bc3ec9012165da3f3846",
-    "scene-sourcerer/intro.wav": "273d7b3ddd4f21c6b305aa0e9c5054ffc217395771abacc7bdb2c5bf1480b9b4",
-    "scene-sourcerer/music.json": "f87e30485b737c5051eb095ea7e1ecd496352011f9f1f37d7e10fd4df01da20b",
-    "scene-sourcerer/scene.d.ts": "3090790f062f3648f05d1f1a6e25b3b23995307424ec7cde48c4a3b91dcebab7",
+    "scene-sourcerer/intro.wav": "a0eeab8f63979565f8b983117fdaf28149047e8eb2ea92d0b248a64406a55dd5",
+    "scene-sourcerer/music.json": "6e796bd17d31245ce22480d243f224b74cb51a93316e1e86fbfe9309065ed208",
+    "scene-sourcerer/scene.d.ts": "ab72673b5ab571a54f8f7ae998fcc682ce7b61d595574405fcc4cd13b5efdc28",
     "scene-sourcerer/scene.js": "42f4a281b0264fdf3be0f37e44a9fa72c5875189bed74ab9ab69fde81d3e8af3"
   }
 }
