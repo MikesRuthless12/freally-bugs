@@ -23,9 +23,10 @@ An app takes the layers it draws with. Each is a folder of `kit/`.
 | `core` | `plot.js` and `plot.d.ts`: the geometry and the inks, plain functions, no framework | every app |
 | `css` | `plot.css`: the classes and the `--plot-*` properties | every app |
 | `react` | `plot-react.js` and its types: the pieces as React components | a React app |
+| `svelte` | the same pieces as Svelte 5 components (`Screen.svelte` … `Wave.svelte`, `index.js`) | a Svelte app |
 | `classic` | `plot.js` as a classic script (`window.FreallyPlot`), generated from `core` at every seal | a page with no build step |
 
-A Svelte layer (`svelte/`) is to be added to the kit, not written in an app. Until it is, a Svelte app takes `core` and `css` and writes the markup below in its own components. That is on the kit: the geometry, the inks and the classes are the kit's.
+An app in another framework takes `core` and `css` and writes the markup below in its own components. That is on the kit: the geometry, the inks and the classes are the kit's.
 
 ## Taking it into an app
 
@@ -34,6 +35,7 @@ A Svelte layer (`svelte/`) is to be added to the kit, not written in an app. Unt
    ```
    node "Freally Bugs/plot-kit/sync-kit.mjs" "<web UI root>" --layers=core,css
    node "Freally Bugs/plot-kit/sync-kit.mjs" "<web UI root>" --layers=core,css,react
+   node "Freally Bugs/plot-kit/sync-kit.mjs" "<web UI root>" --layers=core,css,svelte
    node "Freally Bugs/plot-kit/sync-kit.mjs" "<root>" --dir=link/src --layers=classic,css
    ```
 
@@ -59,8 +61,8 @@ Every colour, glow and face is a custom property. `plot.css` gives each a defaul
 
 | Property | What it is | Follows, where the app has it |
 |---|---|---|
-| `--plot-accent` | the picture's ink: a shape's light and its lit line | `--color-primary` |
-| `--plot-ink` | figures on the screen's head, a live dot, a ladder's lit cells | `--color-display-ink` |
+| `--plot-accent` | the picture's ink: a shape's light and its lit line | `--color-primary-ink` (green as a line), then `--color-primary` |
+| `--plot-ink` | figures on the screen's head, a live dot, a ladder's lit cells | `--color-display-ink`, then `--color-primary-ink` |
 | `--plot-label` | the grid, the rulers, the labels | `--color-display-label`, `--color-text-2` |
 | `--plot-ground` | the screen's ground | `--color-display-bg` |
 | `--plot-border` | the screen's border | `--color-ctl-line` |
@@ -216,6 +218,27 @@ const inks = usePlotInks();
 </Screen>
 ```
 
+## The Svelte layer
+
+`svelte/`: the React layer's pieces as Svelte 5 components, the same names, props, classes and markup: `Screen`, `Plot`, `Inks`, `Rows`, `Uprights`, `Ruler`, `Shape`, `Now`, `Ladder`, `Waiting`, `BarsUp`, `BarsAcross`, `Ring`, `Wave`. Written by Freally File Manager's session against the core. A plot's ink prefix is `nextInkPrefix()`, called once in the component that draws the plot (where React calls `usePlotInks()`). `children` and `legend` are snippets. The components carry no styles: `plot.css` has the look.
+
+```svelte
+<script>
+  import { Inks, Plot, Screen, Shape, inkUrl, nextInkPrefix } from './plot-kit/svelte';
+  import { areaTo } from './plot-kit/core/plot.js';
+  const inks = nextInkPrefix();
+</script>
+
+<Screen title="Decay" label="The tail's decay over two seconds" {readouts}>
+  <Plot width={800} height={138}>
+    <Inks {inks} top={10} foot={116} />
+    <Shape {points} fills={[{ d: areaTo(points, 116), ink: inkUrl(inks, 'body') }]} />
+  </Plot>
+</Screen>
+```
+
+The two layers are held to one design by `svelte-test/svelte-layer.parity.js`: each piece is rendered by both from the same props and must give the same tree. It borrows an app's dependencies (`svelte-test/vitest.config.mjs` says how). Run it after any change to either layer, before the seal.
+
 ## What the kit refuses
 
 `node --test plot-kit/` holds, among the pen's own rules:
@@ -224,4 +247,5 @@ const inks = usePlotInks();
 - the stylesheet names only `plot-*` classes, sets no cursor, styles no toggle and writes a colour only where the pen's properties get their defaults;
 - the stylesheet's ink stops equal the core's;
 - the classic copy is the core, generated, with nothing left out;
+- the Svelte layer has the React layer's pieces by name, imports only Svelte's types and the core, and carries no style, no cursor and no toggle;
 - an app's copy that is edited, short, long or behind the source is refused by the gate.

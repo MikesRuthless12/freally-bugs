@@ -23,9 +23,10 @@
  *   core     the pen's geometry and inks, framework-free (plot.js, plot.d.ts)
  *   css      the stylesheet (plot.css)
  *   react    the pieces as React components, over core and css
+ *   svelte   the same pieces as Svelte 5 components, over core and css
  *   classic  core as a classic script (window.FreallyPlot) for a page with no build step;
  *            GENERATED here from core at every seal, never written by hand
- *   …and any layer added later (svelte/): a folder of kit/ is a layer.
+ *   …and any layer added later: a folder of kit/ is a layer.
  *
  * The manifest names each layer's version (the first 12 hex digits of the sha256 of its files'
  * names and hashes) and the kit's (the same over the layers), so two apps on one layer version
