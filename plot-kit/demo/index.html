@@ -1,0 +1,349 @@
+<!doctype html>
+<!--
+  The Freally plot kit, drawn: every piece once, from the kit's own files and nothing else
+  (kit/classic/plot.js and kit/css/plot.css, as a page with no build step takes them).
+  Open it from disk. ?theme=light for the light theme. Not part of the kit: never synced.
+-->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Freally plot kit</title>
+    <link rel="stylesheet" href="../kit/css/plot.css" />
+    <style>
+      html {
+        background: #101410;
+        color: #d7ddd3;
+        font-family: system-ui, 'Segoe UI', sans-serif;
+      }
+      html[data-theme='light'] {
+        background: #e9ede3;
+        color: #20261e;
+      }
+      body {
+        margin: 0;
+        padding: 24px 28px 36px;
+        inline-size: 1180px;
+      }
+      h2 {
+        margin: 26px 0 10px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
+      .row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .row > * {
+        flex: 1 1 0;
+        min-inline-size: 0;
+      }
+      canvas.plot {
+        aspect-ratio: 800 / 138;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>A curve: light from the foot, a lit line, a calibrated grid</h2>
+    <div id="curve"></div>
+
+    <h2>A response: light that swings from the line of no change, the value now on it</h2>
+    <div id="response" style="--plot-accent: #5cc8ff"></div>
+
+    <h2>The same curve on a canvas, from the same properties</h2>
+    <figure class="plot-screen" style="--plot-accent: #ffcf5a" aria-label="A curve drawn on a canvas">
+      <div class="plot-head">
+        <span class="plot-title"><span class="plot-led" aria-hidden="true"></span>Canvas</span>
+        <dl class="plot-readouts">
+          <div class="plot-readout"><dt>Peak</dt><dd dir="ltr" id="canvas-peak"></dd></div>
+        </dl>
+      </div>
+      <canvas class="plot" id="canvas" width="1600" height="276"></canvas>
+    </figure>
+
+    <h2>A waveform with its played part, bars standing and lying, a ring and a ladder</h2>
+    <div class="row">
+      <div id="wave" style="--plot-accent: #ff7a59"></div>
+      <div id="bars"></div>
+    </div>
+    <div class="row" style="margin-block-start: 20px">
+      <div id="across" style="--plot-accent: #8fa8ff"></div>
+      <div id="ring" style="--plot-accent: #4fd1b0"></div>
+    </div>
+
+    <h2>Small, and waiting</h2>
+    <div class="row">
+      <div id="small" style="inline-size: 244px; flex: none"></div>
+      <div id="waiting" style="inline-size: 244px; flex: none"></div>
+      <div></div>
+    </div>
+
+    <script src="../kit/classic/plot.js"></script>
+    <script>
+      'use strict';
+      const P = window.FreallyPlot;
+      const theme = new URLSearchParams(location.search).get('theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+
+      /** A screen's markup: its head, then its plot. */
+      const screen = (title, readouts, plot, size) =>
+        `<figure class="plot-screen" data-size="${size || 'large'}" aria-label="${title}">` +
+        (size === 'small'
+          ? ''
+          : `<div class="plot-head"><span class="plot-title"><span class="plot-led" aria-hidden="true"></span>${title}</span>` +
+            `<dl class="plot-readouts">${readouts
+              .map(([label, value]) => `<div class="plot-readout"><dt>${label}</dt><dd dir="ltr">${value}</dd></div>`)
+              .join('')}</dl></div>`) +
+        plot +
+        `</figure>`;
+
+      const rows = (scale, x0, width, gutter) =>
+        `<g class="plot-grid">${scale.rows
+          .map(
+            (row) =>
+              `<line x1="${x0}" y1="${row.y}" x2="${x0 + width}" y2="${row.y}" data-zero="${row.zero}"/>` +
+              (gutter ? `<text x="${gutter - 6}" y="${row.y + 4}" text-anchor="end" class="plot-grid-text">${row.text}</text>` : ''),
+          )
+          .join('')}</g>`;
+
+      const ruler = (marks, x0, y, width) =>
+        `<line x1="${x0}" y1="${y + 0.5}" x2="${x0 + width}" y2="${y + 0.5}" class="plot-ruler-base"/>` +
+        marks
+          .map((mark) => {
+            const x = x0 + mark.x;
+            const anchor = mark.x < 14 ? 'start' : mark.x > width - 14 ? 'end' : 'middle';
+            return (
+              `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4}" class="plot-ruler-tick"/>` +
+              (mark.labelled ? `<text x="${x}" y="${y + 17}" text-anchor="${anchor}" class="plot-ruler-text">${mark.text}</text>` : '')
+            );
+          })
+          .join('');
+
+      const uprights = (marks, x0, height) =>
+        `<g class="plot-grid" data-axis="across">${marks
+          .filter((mark) => mark.labelled && mark.x > 0.5)
+          .map((mark) => `<line x1="${x0 + mark.x}" y1="0" x2="${x0 + mark.x}" y2="${height}"/>`)
+          .join('')}</g>`;
+
+      const ladder = (x, height, db) => {
+        const { count, lit } = P.meterCells(height, db);
+        let out = '';
+        for (let at = 0; at < count; at += 1) {
+          out += `<rect x="${x}" y="${P.ladderCellY(height, at)}" width="6" height="4" rx="1" class="plot-cell" data-lit="${at < lit}" data-hot="${at >= count - 2}"/>`;
+        }
+        return out;
+      };
+
+      // ── A curve: a decay over two seconds ──
+      {
+        const W = 800, H = 116, G = 36, M = 14, PAD = 10;
+        const width = W - G - M;
+        const axis = P.linearAxis(2, width);
+        const scale = P.levelScale(0, -60, H, PAD, [6, 12, 20, 24], 4);
+        const values = Array.from({ length: 48 }, (_, at) =>
+          at < 2 ? -60 + at * 30 : -2 - (at - 2) * 1.15 + 2.2 * Math.sin(at * 1.7));
+        const points = P.binPoints(P.steadied(values, 2), 0, 2, (s) => G + axis.x(s), scale.y);
+        const inks = P.nextInkPrefix();
+        document.getElementById('curve').innerHTML = screen(
+          'Decay',
+          [['RT60', '1.84 s'], ['Out', P.peakText(0.23)]],
+          `<svg class="plot" viewBox="0 0 ${W} ${H + 22}" aria-hidden="true">` +
+            P.inkDefsMarkup(inks, { top: PAD, foot: H }) +
+            rows(scale, G, width, G) +
+            uprights(axis.marks, G, H) +
+            `<path d="${P.areaTo(points, H)}" class="plot-fill" fill="${P.inkUrl(inks, 'body')}"/>` +
+            `<path d="${P.lineThrough(points)}" class="plot-line"/>` +
+            ruler(axis.marks.map((mark) => ({ ...mark, text: P.timeText(mark.value) })), G, H, width) +
+            ladder(W - 8, H, -12.8) +
+            `</svg>`,
+        );
+      }
+
+      // ── A response over frequency ──
+      {
+        const W = 800, H = 116, G = 36, M = 14, PAD = 10;
+        const width = W - G - M;
+        const hz = P.hzScale(width);
+        const scale = P.levelScale(12, -12, H, PAD, [3, 6, 12], 5);
+        const curve = Array.from({ length: 96 }, (_, at) => {
+          const f = 20 * 1000 ** (at / 95);
+          const bell = (centre, gain, q) => gain / (1 + ((Math.log2(f / centre)) * q) ** 2);
+          return { x: G + hz.at(f), y: scale.y(bell(120, 5.5, 1.4) + bell(2400, -7, 2.2) + bell(9000, 3.5, 1.2)) };
+        });
+        const zero = scale.y(0);
+        const inks = P.nextInkPrefix();
+        const now = curve[58];
+        document.getElementById('response').innerHTML = screen(
+          'Frequency response',
+          [['Peak', `${P.signedText(5.5, 1)} dB`], ['At', P.hzText(120)]],
+          `<svg class="plot" viewBox="0 0 ${W} ${H + 22}" aria-hidden="true">` +
+            P.inkDefsMarkup(inks, { top: PAD, foot: H, zero }) +
+            rows(scale, G, width, G) +
+            uprights(hz.marks, G, H) +
+            `<path d="${P.areaTo(curve, zero)}" class="plot-fill" fill="${P.inkUrl(inks, 'swing')}"/>` +
+            `<path d="${P.lineThrough(curve)}" class="plot-line"/>` +
+            `<circle class="plot-now" cx="${now.x}" cy="${now.y}" r="4"/>` +
+            ruler(hz.marks, G, H, width) +
+            ladder(W - 8, H, -6) +
+            `</svg>`,
+        );
+      }
+
+      // ── The same pen on a canvas ──
+      {
+        const canvas = document.getElementById('canvas');
+        const context = canvas.getContext('2d');
+        const inks = P.readInks(canvas);
+        const ratio = 2;
+        context.scale(ratio, ratio);
+        const W = 800, H = 116, G = 36, M = 14, PAD = 10;
+        const width = W - G - M;
+        const axis = P.linearAxis(1.6, width);
+        const scale = P.levelScale(0, -48, H, PAD, [6, 12, 24], 4);
+        context.font = `12px ${inks.mono}`;
+        context.textBaseline = 'middle';
+        for (const row of scale.rows) {
+          context.strokeStyle = P.withAlpha(inks.label, row.zero ? 0.3 : 0.2);
+          context.setLineDash(row.zero ? [] : [2, 4]);
+          context.beginPath();
+          context.moveTo(G, P.crisp(row.y, ratio));
+          context.lineTo(G + width, P.crisp(row.y, ratio));
+          context.stroke();
+          context.fillStyle = inks.label;
+          context.textAlign = 'end';
+          context.fillText(row.text, G - 6, row.y);
+        }
+        context.setLineDash([]);
+        const values = Array.from({ length: 40 }, (_, at) => -4 - 34 * (1 - Math.exp(-at / 9)) + 1.8 * Math.sin(at * 1.3));
+        const points = P.binPoints(values, 0, 1.6, (s) => G + axis.x(s), scale.y);
+        context.fillStyle = P.canvasInk(context, inks.accent, 'body', PAD, H);
+        context.fill(new Path2D(P.areaTo(points, H)));
+        P.strokeLit(context, inks, new Path2D(P.lineThrough(points)));
+        context.fillStyle = inks.label;
+        context.textAlign = 'center';
+        for (const mark of axis.marks) if (mark.labelled) context.fillText(P.timeText(mark.value), Math.max(G + 8, Math.min(G + width - 14, G + mark.x)), H + 13);
+        document.getElementById('canvas-peak').textContent = P.dbText(Math.max(...values));
+      }
+
+      // ── A waveform ──
+      {
+        const W = 560, H = 96;
+        const peaks = Array.from({ length: 280 }, (_, at) =>
+          Math.min(1, Math.abs(Math.sin(at / 9) * Math.sin(at / 31)) * 0.9 + 0.08 * Math.abs(Math.sin(at * 2.3))));
+        const inks = P.nextInkPrefix();
+        const played = 0.42;
+        const mid = H / 2, half = H / 2 - 6;
+        document.getElementById('wave').innerHTML = screen(
+          'Preview',
+          [['At', P.readoutTime(played * 3.2)], ['Of', P.readoutTime(3.2)]],
+          `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+            P.inkDefsMarkup(inks, { top: 6, foot: H - 6 }) +
+            `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" class="plot-centre"/>` +
+            `<path d="${P.waveArea(peaks, 0, W, mid, half)}" class="plot-wave"/>` +
+            `<path d="${P.waveArea(peaks, 0, W, mid, half, 0, played)}" class="plot-fill" fill="${P.inkUrl(inks, 'body')}"/>` +
+            `<line x1="${P.waveX(played, 0, W)}" y1="${mid - half}" x2="${P.waveX(played, 0, W)}" y2="${mid + half}" class="plot-playhead"/>` +
+            `</svg>`,
+        );
+      }
+
+      // ── Bars standing ──
+      {
+        const W = 560, H = 96, G = 44, PAD = 8;
+        const counts = [312, 930, 640, 122, 48, 505, 271, 760, 18, 396];
+        const width = W - G - 6;
+        const scale = P.countScale(Math.max(...counts), H, PAD, 4);
+        const inks = P.nextInkPrefix();
+        document.getElementById('bars').innerHTML = screen(
+          'Files by kind',
+          [['Most', '930'], ['Kinds', String(counts.length)]],
+          `<svg class="plot" viewBox="0 0 ${W} ${H + 4}" aria-hidden="true">` +
+            P.inkDefsMarkup(inks, { top: PAD, foot: H }) +
+            rows(scale, G, width, G) +
+            P.barsUp(counts, G, width, H, scale.y, 8)
+              .map(
+                (bar) =>
+                  `<rect x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" rx="2" class="plot-column" fill="${P.inkUrl(inks, 'body')}"/>` +
+                  `<line x1="${bar.x + 1}" y1="${bar.y}" x2="${bar.x + bar.width - 1}" y2="${bar.y}" class="plot-column-top"/>`,
+              )
+              .join('') +
+            `</svg>`,
+        );
+      }
+
+      // ── Bars lying ──
+      {
+        const W = 560, G = 92;
+        const usage = [['Samples', 61.2], ['Presets', 18.4], ['Projects', 44.9], ['Renders', 7.3]];
+        const most = 64;
+        const bars = P.barsAcross(usage.map(([, value]) => value), G, W - G - 70, 8, most, 12, 10);
+        const H = P.barsAcrossHeight(usage.length, 12, 10) + 16;
+        document.getElementById('across').innerHTML = screen(
+          'Library',
+          [['Used', '131.8 GB'], ['Free', '64 GB']],
+          `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+            bars
+              .map(
+                (bar) =>
+                  `<text x="${G - 10}" y="${bar.y + 10}" text-anchor="end" class="plot-grid-text">${usage[bar.at][0]}</text>` +
+                  `<rect x="${bar.x}" y="${bar.y}" width="${W - G - 70}" height="${bar.height}" rx="6" class="plot-track"/>` +
+                  `<rect x="${bar.x}" y="${bar.y}" width="${Math.max(bar.height, bar.width)}" height="${bar.height}" rx="6" class="plot-run"/>` +
+                  `<text x="${W - 4}" y="${bar.y + 10}" text-anchor="end" class="plot-grid-text">${usage[bar.at][1].toFixed(1)} GB</text>`,
+              )
+              .join('') +
+            `</svg>`,
+        );
+      }
+
+      // ── A ring and a ladder ──
+      {
+        const W = 560, H = 92;
+        const share = 0.68;
+        document.getElementById('ring').innerHTML = screen(
+          'Copying',
+          [['Done', P.percentText(share)], ['Left', '00:42']],
+          `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+            `<circle cx="60" cy="46" r="34" class="plot-ring-track" stroke-width="7"/>` +
+            `<path d="${P.ringArc(60, 46, 34, share)}" class="plot-ring" stroke-width="7"/>` +
+            `<text x="60" y="51" text-anchor="middle" class="plot-figure" font-size="15">${P.percentText(share)}</text>` +
+            `<rect x="120" y="40" width="380" height="12" rx="6" class="plot-track"/>` +
+            `<rect x="120" y="40" width="${P.progressWidth(share, 380)}" height="12" rx="6" class="plot-run"/>` +
+            `<text x="120" y="30" class="plot-grid-text">1,204 of 1,770 files</text>` +
+            `<text x="500" y="72" text-anchor="end" class="plot-grid-text">62 MB/s</text>` +
+            ladder(W - 30, H - 8, -9) +
+            ladder(W - 20, H - 8, -3) +
+            `</svg>`,
+        );
+      }
+
+      // ── Small, and waiting ──
+      {
+        const W = 236, H = 56;
+        const scale = P.levelScale(0, -60, H, 4);
+        const axis = P.linearAxis(1, W);
+        const values = Array.from({ length: 24 }, (_, at) => -3 - at * 2.2);
+        const points = P.binPoints(values, 0, 1, axis.x, scale.y);
+        const inks = P.nextInkPrefix();
+        document.getElementById('small').innerHTML = screen(
+          'Small',
+          [],
+          `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+            P.inkDefsMarkup(inks, { top: 4, foot: H }) +
+            `<path d="${P.areaTo(points, H)}" class="plot-fill" fill="${P.inkUrl(inks, 'body')}"/>` +
+            `<path d="${P.lineThrough(points)}" class="plot-line"/>` +
+            `<text x="${W - 4}" y="${P.cornerY(points.at(-1).y, H)}" text-anchor="end" class="plot-corner-text">${P.timeText(1.2)}</text>` +
+            `</svg>`,
+          'small',
+        );
+        document.getElementById('waiting').innerHTML = screen(
+          'Waiting',
+          [],
+          `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="plot-waiting">Waiting for the engine</text></svg>`,
+          'small',
+        );
+      }
+    </script>
+  </body>
+</html>
