@@ -426,6 +426,15 @@
   stop-opacity: 0.02;
 }
 
+/* `core`: the other way about, brightest AT a centre line: the light inside a waveform. */
+.plot-fade[data-kind='core'][data-at='top'] {
+  stop-opacity: 0.34;
+}
+
+.plot-fade[data-kind='core'][data-at='zero'] {
+  stop-opacity: 0.96;
+}
+
 /* ⚠ A filled shape's colour is its gradient's (the element names it: `fill="url(#…)"`). */
 .plot-fill {
   stroke: none;
@@ -531,8 +540,52 @@
 
 /* ── A waveform ─────────────────────────────────────────────────────────── */
 
-/* The whole wave, behind: the label's tone. Its played part over it: the accent's light
-   (`fill="url(#…-body)"`, class `plot-fill`). The playhead: the display's ink, 1 px, crisp. */
+/* ⛔ A WAVEFORM IN DEPTH (the owner, 2026-11-16: "the waveforms need to look ultra-realistic
+   too though not just filled in lines"). Three layers, as a real one is seen (`waveLayers`):
+   its peaks a soft halo, the loudness inside them a bright body lit from the centre line
+   (`fill="url(#…-core)"`), and a fine lit edge along its top and its foot. The part not yet
+   played wears the same three, matte, in the label's tone: told by light, and by the playhead. */
+.plot-wave-peak {
+  fill: var(--plot-accent);
+  fill-opacity: 0.3;
+  stroke: none;
+}
+
+.plot-wave-body {
+  stroke: none;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--plot-accent) var(--plot-glow), transparent));
+}
+
+/* ⚠ 1 px however the plot is stretched: a slow wave's band is a hair thick (an 808's tail, a
+   sub), and its edge is then the wave's own trace. A fill alone lost it. */
+.plot-wave-edge {
+  fill: none;
+  stroke: var(--plot-accent);
+  stroke-linejoin: round;
+  stroke-opacity: 0.9;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--plot-accent) var(--plot-glow), transparent));
+}
+
+.plot-wave-peak[data-part='rest'] {
+  fill: var(--plot-label);
+  fill-opacity: 0.2;
+}
+
+.plot-wave-body[data-part='rest'] {
+  fill: var(--plot-label);
+  fill-opacity: 0.34;
+  filter: none;
+}
+
+.plot-wave-edge[data-part='rest'] {
+  stroke: var(--plot-label);
+  stroke-opacity: 0.5;
+  filter: none;
+}
+
+/* A waveform with one layer only (its outline, where nothing more is known of it). */
 .plot-wave {
   fill: var(--plot-label);
   fill-opacity: 0.32;

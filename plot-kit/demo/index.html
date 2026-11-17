@@ -64,7 +64,7 @@
       <canvas class="plot" id="canvas" width="1600" height="276"></canvas>
     </figure>
 
-    <h2>A waveform with its played part, bars standing and lying, a ring and a ladder</h2>
+    <h2>A waveform in depth with its played part, bars standing and lying, a ring and a ladder</h2>
     <div class="row">
       <div id="wave" style="--plot-accent: #ff7a59"></div>
       <div id="bars"></div>
@@ -74,11 +74,11 @@
       <div id="ring" style="--plot-accent: #4fd1b0"></div>
     </div>
 
-    <h2>Small, and waiting</h2>
+    <h2>Small, waiting, and a slow wave traced (an 808: each slice a hair thick)</h2>
     <div class="row">
       <div id="small" style="inline-size: 244px; flex: none"></div>
       <div id="waiting" style="inline-size: 244px; flex: none"></div>
-      <div></div>
+      <div id="slow" style="--plot-accent: #b48cff"></div>
     </div>
 
     <script src="../kit/classic/plot.js"></script>
@@ -228,22 +228,47 @@
         document.getElementById('canvas-peak').textContent = P.dbText(Math.max(...values));
       }
 
-      // ── A waveform ──
+      // ── A waveform, in depth: from a signal's own peaks, troughs and loudness ──
       {
-        const W = 560, H = 96;
-        const peaks = Array.from({ length: 280 }, (_, at) =>
-          Math.min(1, Math.abs(Math.sin(at / 9) * Math.sin(at / 31)) * 0.9 + 0.08 * Math.abs(Math.sin(at * 2.3))));
+        const W = 560, H = 96, SLICES = 280;
+        // A signal as a recording has it: four drum-like hits a bar and a held note under
+        // them, 48 samples a slice. Each slice's highest sample, its lowest and its loudness
+        // are MEASURED from it.
+        const highs = [], lows = [], body = [];
+        let seed = 7;
+        const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+        for (let slice = 0; slice < SLICES; slice += 1) {
+          let high = 0, low = 0, sum = 0;
+          for (let n = 0; n < 48; n += 1) {
+            const t = (slice * 48 + n) / (SLICES * 48);
+            const beat = (t * 8) % 1;
+            const hit = Math.exp(-beat * 9) * (0.55 * Math.sin(2 * Math.PI * 55 * t * 3 * (1 + 2 * Math.exp(-beat * 30))) + 0.35 * noise() * Math.exp(-beat * 16));
+            const note = 0.22 * Math.sin(2 * Math.PI * 110 * t * 3 + 0.6 * Math.sin(2 * Math.PI * 3 * t)) * (0.6 + 0.4 * Math.sin(Math.PI * t));
+            const sample = Math.max(-1, Math.min(1, hit + note + 0.06 * noise()));
+            high = Math.max(high, sample);
+            low = Math.min(low, sample);
+            sum += sample * sample;
+          }
+          highs.push(high);
+          lows.push(low);
+          body.push(Math.sqrt(sum / 48));
+        }
         const inks = P.nextInkPrefix();
         const played = 0.42;
         const mid = H / 2, half = H / 2 - 6;
+        const layers = (drawn, part) =>
+          `<path d="${drawn.peak}" class="plot-wave-peak" data-part="${part}"/>` +
+          `<path d="${drawn.body}" class="plot-wave-body" data-part="${part}"${part === 'rest' ? '' : ` fill="${P.inkUrl(inks, 'core')}"`}/>` +
+          `<path d="${drawn.top}" class="plot-wave-edge" data-part="${part}"/>` +
+          `<path d="${drawn.foot}" class="plot-wave-edge" data-part="${part}"/>`;
         document.getElementById('wave').innerHTML = screen(
           'Preview',
           [['At', P.readoutTime(played * 3.2)], ['Of', P.readoutTime(3.2)]],
           `<svg class="plot" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
-            P.inkDefsMarkup(inks, { top: 6, foot: H - 6 }) +
+            P.inkDefsMarkup(inks, { top: mid - half, foot: mid + half, centre: mid }) +
             `<line x1="0" y1="${mid}" x2="${W}" y2="${mid}" class="plot-centre"/>` +
-            `<path d="${P.waveArea(peaks, 0, W, mid, half)}" class="plot-wave"/>` +
-            `<path d="${P.waveArea(peaks, 0, W, mid, half, 0, played)}" class="plot-fill" fill="${P.inkUrl(inks, 'body')}"/>` +
+            layers(P.waveLayers(highs, lows, 0, W, mid, half, { body }), 'rest') +
+            layers(P.waveLayers(highs, lows, 0, W, mid, half, { body, from: 0, to: played }), 'played') +
             `<line x1="${P.waveX(played, 0, W)}" y1="${mid - half}" x2="${P.waveX(played, 0, W)}" y2="${mid + half}" class="plot-playhead"/>` +
             `</svg>`,
         );
@@ -337,6 +362,40 @@
             `</svg>`,
           'small',
         );
+        // A slow wave: a gliding 808, six samples a slice. Most slices lie on one side of the
+        // centre, their low and high a hair apart: the band is the wave's own trace.
+        {
+          const SW = 620, SH = 56, N = 240;
+          const pairs = [];
+          let phase = 0;
+          for (let slice = 0; slice < N; slice += 1) {
+            let high = -1, low = 1;
+            for (let n = 0; n < 6; n += 1) {
+              const t = (slice * 6 + n) / (N * 6);
+              phase += (2 * Math.PI * (38 + 90 * Math.exp(-t * 22))) / 4200;
+              const value = Math.sin(phase) * Math.exp(-t * 3.1) * 0.94;
+              high = Math.max(high, value);
+              low = Math.min(low, value);
+            }
+            pairs.push([low, high]);
+          }
+          const { lows, highs } = P.wavePairs(pairs);
+          const prefix = P.nextInkPrefix();
+          const mid = SH / 2, half = SH / 2 - 3;
+          const drawn = P.waveLayers(highs, lows, 0, SW, mid, half);
+          document.getElementById('slow').innerHTML = screen(
+            'Slow',
+            [],
+            `<svg class="plot" viewBox="0 0 ${SW} ${SH}" preserveAspectRatio="none" aria-hidden="true">` +
+              P.inkDefsMarkup(prefix, { top: mid - half, foot: mid + half, centre: mid }) +
+              `<line x1="0" y1="${mid}" x2="${SW}" y2="${mid}" class="plot-centre"/>` +
+              `<path d="${drawn.peak}" class="plot-wave-peak"/>` +
+              `<path d="${drawn.top}" class="plot-wave-edge"/>` +
+              `<path d="${drawn.foot}" class="plot-wave-edge"/>` +
+              `</svg>`,
+            'small',
+          );
+        }
         document.getElementById('waiting').innerHTML = screen(
           'Waiting',
           [],

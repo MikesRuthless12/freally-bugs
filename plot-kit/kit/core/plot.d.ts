@@ -64,6 +64,7 @@ export interface BarAcross extends Bar {
 
 export function timeText(seconds: number): string;
 export function readoutTime(seconds: number | null): string;
+export function clockText(seconds: number | null): string;
 export function dbText(db: number | null): string;
 export function peakText(linear: number | null): string;
 export function signedText(value: number, places?: number): string;
@@ -80,6 +81,7 @@ export function spaced<M extends { readonly x: number }>(
 ): Spaced<M>[];
 export function marksOver(from: number, to: number, step: number, x: (value: number) => number): Mark[];
 export function linearAxis(span: number, width: number, gap?: number): LinearAxis;
+export function clockAxis(seconds: number, width: number, gap?: number): LinearAxis;
 
 export const HZ_FROM: number;
 export const HZ_TO: number;
@@ -139,6 +141,36 @@ export function waveArea(
   from?: number,
   to?: number,
 ): string;
+/** A waveform's layers: each an SVG path, empty where there is nothing to draw. */
+export interface WaveLayers {
+  /** The band between each slice's lowest and highest sample, closed. */
+  readonly peak: string;
+  /** The loudness inside the band, closed; empty where none was given. */
+  readonly body: string;
+  /** The band's upper and lower edges, open: the lit line along each. */
+  readonly top: string;
+  readonly foot: string;
+}
+export function waveLayers(
+  /** Each slice's highest sample, −1 to 1 (or its loudest, 0 to 1, with no `lows`). */
+  highs: readonly number[],
+  /** Each slice's lowest sample, −1 to 1; `null`: drawn the same both ways. */
+  lows: readonly number[] | null | undefined,
+  x0: number,
+  width: number,
+  mid: number,
+  half: number,
+  options?: {
+    /** Each slice's loudness (RMS), 0 to 1. */
+    readonly body?: readonly number[] | null | undefined;
+    readonly from?: number | undefined;
+    readonly to?: number | undefined;
+  },
+): WaveLayers;
+export function wavePairs(pairs: readonly (readonly [number, number])[]): {
+  readonly lows: number[];
+  readonly highs: number[];
+};
 export function waveX(share: number, x0: number, width: number): number;
 
 export function barsUp(
@@ -170,8 +202,8 @@ export function ringArc(cx: number, cy: number, r: number, share: number): strin
 export function progressWidth(share: number, width: number): number;
 export function cornerY(endY: number, height: number): number;
 
-/** An ink: `body` and `soft` fall down the plot, `up` and `down` from a centre, `swing` and `sway` from a line of no change. */
-export type InkKind = 'body' | 'soft' | 'up' | 'down' | 'swing' | 'sway';
+/** An ink: `body` and `soft` fall down the plot, `up` and `down` from a centre, `swing` and `sway` away from a line of no change, `core` brightest at a centre. */
+export type InkKind = 'body' | 'soft' | 'up' | 'down' | 'swing' | 'sway' | 'core';
 /** A stop of an ink. */
 export type InkAt = 'top' | 'mid' | 'foot' | 'zero';
 
@@ -182,6 +214,7 @@ export const INK_STOPS: Readonly<{
   down: Readonly<{ top: number; mid: number; foot: number }>;
   swing: Readonly<{ top: number; zero: number }>;
   sway: Readonly<{ top: number; zero: number }>;
+  core: Readonly<{ top: number; zero: number }>;
 }>;
 export const INK_MID: number;
 
@@ -205,7 +238,7 @@ export interface InkOptions {
   readonly top: number;
   /** The plot's foot, px. */
   readonly foot: number;
-  /** A centre line: adds `up` and `down`. */
+  /** A centre line: adds `up`, `down` and `core`. */
   readonly centre?: number | undefined;
   /** A line of no change: adds `swing`. */
   readonly zero?: number | undefined;
