@@ -3,7 +3,15 @@
 // The Freally plot kit's own tests: the pen's rules (its core), the stylesheet against the
 // core's inks, the layers' seams (the generated classic script, the typed files), and the seal.
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -591,6 +599,15 @@ test('both themes give every property of the pen, and the light theme does not g
   }
   assert.match(dark, /--plot-glow:\s*55%/);
   assert.match(light, /--plot-glow:\s*0%/);
+  // ⛔ A line is drawn in the fleet's green AS A LINE, which changes with the theme, before its
+  // green as a fill, which does not: the fill's green is pale on the light screen (found by
+  // Freally MIDI Master's first surface). In the light theme the fill's green is never read.
+  assert.match(dark, /--plot-accent:\s*var\(--color-primary-ink,\s*var\(--color-primary,/);
+  assert.match(light, /--plot-accent:\s*var\(--color-primary-ink,\s*#[0-9a-f]{6}\)/);
+  assert.doesNotMatch(light, /var\(--color-primary[,)]/);
+  for (const body of [dark, light]) {
+    assert.match(body, /--plot-ink:\s*var\(--color-display-ink,\s*var\(--color-primary-ink,/);
+  }
   // Every property a rule reads is one the pen gives.
   for (const read of css.matchAll(/var\((--plot-[a-z-]+)/g)) {
     assert.ok(all.includes(read[1]), `${read[1]} is read and never given`);
@@ -638,6 +655,50 @@ test('the React layer draws from the core and React alone, in the kit’s classe
   }
 });
 
+test('the Svelte layer mirrors the React layer piece for piece, and carries nothing of its own', () => {
+  const files = readdirSync(join(KIT, 'svelte')).sort();
+  const components = files.filter((file) => file.endsWith('.svelte')).map((file) => file.slice(0, -7));
+  // ⛔ The same pieces as the React layer, by name: one design in two layers.
+  const react = [...read('react', 'plot-react.js').matchAll(/^export function ([A-Z][\w$]*)/gm)]
+    .map((found) => found[1])
+    .sort();
+  assert.deepEqual(components, react);
+  assert.deepEqual(files, [...components.map((name) => `${name}.svelte`), 'index.d.ts', 'index.js'].sort());
+  const css = read('css', 'plot.css');
+  for (const name of components) {
+    const source = read('svelte', `${name}.svelte`);
+    // Only Svelte's own types and the kit's core.
+    for (const found of source.matchAll(/from '([^']+)'/g)) {
+      assert.ok(['svelte', '../core/plot.js'].includes(found[1]), `${name} imports ${found[1]}`);
+    }
+    // ⛔ No styles of its own (the stylesheet has the look), no cursor, no toggle.
+    assert.doesNotMatch(source, /<style\b/, `${name} carries a style block`);
+    assert.doesNotMatch(source, /\bcursor\b/, `${name} names a cursor`);
+    assert.doesNotMatch(source, /aria-pressed|aria-checked/, `${name} styles a toggle`);
+    // Every class it draws is one the stylesheet styles.
+    for (const found of source.matchAll(/class="([^"{]+)"/g)) {
+      for (const each of found[1].trim().split(/\s+/)) {
+        assert.ok(css.includes(`.${each}`), `${name} draws ${each}, which is not styled`);
+      }
+    }
+    // Every function it takes from the core is one the core has.
+    for (const found of source.matchAll(/import \{([^}]+)\} from '\.\.\/core\/plot\.js'/g)) {
+      for (const taken of found[1].split(',').map((each) => each.trim()).filter(Boolean)) {
+        if (taken.startsWith('type ')) continue;
+        assert.equal(typeof core[taken], 'function', `${name} takes ${taken}, which is not the core's`);
+      }
+    }
+  }
+  // The index gives every piece, and what the React layer gives beside them.
+  for (const index of ['index.js', 'index.d.ts']) {
+    const source = read('svelte', index);
+    for (const name of components) {
+      assert.match(source, new RegExp(`export \\{ default as ${name} \\} from './${name}\\.svelte';`));
+    }
+    assert.match(source, /export \{ barsAcrossHeight, inkId, inkUrl, nextInkPrefix \} from '\.\.\/core\/plot\.js';/);
+  }
+});
+
 test('the classic copy is the core as a script: no export left, everything on window.FreallyPlot', () => {
   const script = classic(read('core', 'plot.js'), 'test');
   assert.doesNotMatch(script, /^export\b/m);
@@ -665,7 +726,7 @@ test('the classic copy is the core as a script: no export left, everything on wi
 
 test('the manifest names every file, each layer’s version and the kit’s, and is sealed', () => {
   const manifest = manifestOf(KIT);
-  assert.deepEqual(Object.keys(manifest.layers), ['classic', 'core', 'css', 'react']);
+  assert.deepEqual(Object.keys(manifest.layers), ['classic', 'core', 'css', 'react', 'svelte']);
   assert.deepEqual(Object.keys(manifest.files), kitFiles(KIT));
   for (const version of [manifest.version, ...Object.values(manifest.layers)]) {
     assert.match(version, /^[0-9a-f]{12}$/);

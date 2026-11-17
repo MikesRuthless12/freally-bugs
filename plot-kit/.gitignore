@@ -1,0 +1,2 @@
+# Borrowed for the Svelte layer's parity test (svelte-test/vitest.config.mjs): never the kit's.
+node_modules
