@@ -87,40 +87,152 @@ function writeWav(file, rate, left, right) {
   writeFileSync(file, bytes);
 }
 
+/**
+ * ⛔⛔ THE SAMPLED VOICES (the owner, 2026-11-17: a Metro Boomin-type beat on his own 808, the
+ * hats and snare from his drum kit, a real violin one-shot, a melody loop; "do that for all my
+ * beats for my app's intros"). A track with `sample` is played from a file, never rendered:
+ *
+ *   - `sample`: a role in the samples file (its `path`; `root`, the MIDI pitch it sounds, for a
+ *     tuned voice; none for a drum, played as it is);
+ *   - `play: "loop"`: the file plays from `fromBeat` (default 0) through the phrase, at the song's
+ *     tempo (a loop of the same BPM); its `notes` are for the picture only;
+ *   - otherwise each note plays the file from its start: tuned by `2^((pitch - root) / 12)` when
+ *     there is a root, its gain `(vel / 127)^1.4`; `release` (ms) ends a held voice at the note's
+ *     end (none: a one-shot plays out); `mono` lets a new note cut the last; a note with `glide`
+ *     slides from the last note's pitch over `glideMs` (default 110) without starting again.
+ *
+ * ⛔ The samples file is LOCAL and never committed: the paths are the owner's library, and one
+ * collection's maker is a name that never goes into a repo. `FREALLY_INTRO_SAMPLES`, else
+ * `%LOCALAPPDATA%/Freally/intro-samples/samples.json`.
+ */
+function samplesFile() {
+  const at =
+    process.env.FREALLY_INTRO_SAMPLES ??
+    join(process.env.LOCALAPPDATA ?? join(process.env.HOME ?? '.', '.local', 'share'), 'Freally', 'intro-samples', 'samples.json');
+  return { at, roles: JSON.parse(readFileSync(at, 'utf8').replace(/^﻿/, '')) };
+}
+
+/** Reads a file into `rate`, resampled (linear) when its own differs. */
+function readAt(file, rate) {
+  const wav = readWav(file);
+  if (wav.rate === rate) return wav;
+  const ratio = wav.rate / rate;
+  const frames = Math.floor(wav.left.length / ratio);
+  const left = new Float32Array(frames);
+  const right = new Float32Array(frames);
+  for (let frame = 0; frame < frames; frame += 1) {
+    const x = frame * ratio;
+    const i = Math.floor(x);
+    const t = x - i;
+    const j = Math.min(i + 1, wav.left.length - 1);
+    left[frame] = wav.left[i] * (1 - t) + wav.left[j] * t;
+    right[frame] = wav.right[i] * (1 - t) + wav.right[j] * t;
+  }
+  return { rate, left, right };
+}
+
+/** A sampled track drawn into its own stereo buffer, from the phrase's first beat. */
+function sampled(track, sound, root, rate, beatMs, frames) {
+  const left = new Float32Array(frames);
+  const right = new Float32Array(frames);
+  const at = (beat) => Math.round(((beat * beatMs) / 1000) * rate);
+  if (track.play === 'loop') {
+    const from = at(track.fromBeat ?? 0);
+    for (let frame = 0; frame < frames && from + frame < sound.left.length; frame += 1) {
+      left[frame] = sound.left[from + frame];
+      right[frame] = sound.right[from + frame];
+    }
+    return { left, right };
+  }
+  const notes = [...track.notes].sort((a, b) => a.beat - b.beat);
+  const glideFrames = Math.round(((track.glideMs ?? 110) / 1000) * rate);
+  const releaseFrames = track.release == null ? null : Math.round((track.release / 1000) * rate);
+  const fadeFrames = Math.round(0.006 * rate);
+  let position = 0;
+  notes.forEach((note, index) => {
+    const start = at(note.beat);
+    const next = notes[index + 1];
+    const stop = track.mono && next !== undefined ? at(next.beat) : Infinity;
+    const end = releaseFrames === null ? Infinity : at(note.beat + note.len) + releaseFrames;
+    const last = Math.min(frames, stop, end);
+    const speed = (pitch) => (root == null ? 1 : 2 ** ((pitch - root) / 12));
+    const from = note.glide && index > 0 ? speed(notes[index - 1].pitch) : speed(note.pitch);
+    const to = speed(note.pitch);
+    const gain = (note.vel / 127) ** 1.4;
+    // ⚠ A glide goes on from where the last note had got to; anything else starts the file again.
+    let read = note.glide && index > 0 ? position : 0;
+    for (let frame = start; frame < last; frame += 1) {
+      const i = Math.floor(read);
+      if (i + 1 >= sound.left.length) break;
+      const t = read - i;
+      const k = frame - start;
+      const fadeIn = note.glide ? 1 : Math.min(1, k / fadeFrames);
+      const fadeOut = Math.min(1, (last - frame) / fadeFrames, end === Infinity ? 1 : (end - frame) / Math.max(1, releaseFrames));
+      const g = gain * fadeIn * Math.max(0, fadeOut);
+      left[frame] += (sound.left[i] * (1 - t) + sound.left[i + 1] * t) * g;
+      right[frame] += (sound.right[i] * (1 - t) + sound.right[i + 1] * t) * g;
+      read += k < glideFrames ? from + (to - from) * (k / glideFrames) : to;
+    }
+    position = read;
+  });
+  return { left, right };
+}
+
 const [musicFile, stemsDir, out] = process.argv.slice(2);
 if (!out) {
-  console.error('usage: node mix-stems.mjs <music.json> <stems dir> <out.wav>');
+  console.error('usage: node mix-stems.mjs <music.json> <stems dir, or - when every part is sampled> <out.wav>');
   process.exit(2);
 }
 const music = JSON.parse(readFileSync(musicFile, 'utf8'));
-const files = readdirSync(stemsDir);
+const rendered = music.tracks.filter((track) => track.sample === undefined);
+const files = rendered.length > 0 ? readdirSync(stemsDir) : [];
 const beatMs = 60000 / music.bpm;
 const durationMs = music.leadInMs + music.endBeat * beatMs;
-let rate = 48000;
+const rate = 48000;
+const phraseFrames = Math.round(((music.endBeat * beatMs + LEAVE_MS) / 1000) * rate);
+const samples = music.tracks.some((track) => track.sample !== undefined) ? samplesFile() : null;
 // ⛔ One stem per part, and a part is never mixed from a stem with nothing in it: a template
 // track of the same name once stood in for a part (MIDI Master, 2026-11-17).
 const stems = music.tracks.map((track) => {
+  if (track.sample !== undefined) {
+    const role = samples.roles[track.sample];
+    if (role === undefined) throw new Error(`no "${track.sample}" in ${samples.at}`);
+    const sound = readAt(role.path, rate);
+    return { track, sound, ...sampled(track, sound, role.root, rate, beatMs, phraseFrames) };
+  }
   const found = files.filter((name) => name.endsWith(` - ${track.name}.wav`));
   if (found.length === 0) throw new Error(`no stem for ${track.name} in ${stemsDir}`);
   if (found.length > 1)
     throw new Error(`${found.length} stems for ${track.name} in ${stemsDir} (${found.join(', ')}): render again`);
-  const wav = readWav(join(stemsDir, found[0]));
-  if (!wav.left.some((value, at) => value !== 0 || wav.right[at] !== 0))
-    throw new Error(`the stem for ${track.name} (${found[0]}) is silent`);
-  rate = wav.rate;
+  const wav = readAt(join(stemsDir, found[0]), rate);
   return { track, ...wav };
 });
+for (const { track, left: l, right: r } of stems) {
+  if (!l.some((value, at) => value !== 0 || r[at] !== 0)) throw new Error(`${track.name} is silent`);
+}
 
 const total = Math.round(((durationMs + LEAVE_MS) / 1000) * rate);
 const lead = Math.round((music.leadInMs / 1000) * rate);
 const left = new Float32Array(total);
 const right = new Float32Array(total);
+const dB = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf').padStart(6);
 for (const { track, left: l, right: r } of stems) {
   const gain = 10 ** (track.gainDb / 20);
+  let peak = 0;
+  let sum = 0;
+  let heard = 0;
   for (let frame = 0; frame < l.length && frame + lead < total; frame += 1) {
     left[frame + lead] += l[frame] * gain;
     right[frame + lead] += r[frame] * gain;
+    const v = Math.max(Math.abs(l[frame]), Math.abs(r[frame])) * gain;
+    peak = Math.max(peak, v);
+    if (v > 1e-4) {
+      sum += v * v;
+      heard += 1;
+    }
   }
+  // Each part's level at its gain, before the limiter: the balance, read rather than guessed.
+  console.log(`  ${track.name.padEnd(12)} peak ${dB(peak)} dB  rms while sounding ${dB(Math.sqrt(sum / Math.max(1, heard)))} dB`);
 }
 
 // the swell: the last crash, reversed, rising into the first chord
