@@ -552,6 +552,11 @@ test('a canvas takes the same ink: its gradient’s stops, its lit line’s two 
   assert.equal(core.withAlpha('rgba(1, 2, 3, 0.9)', 0.5), 'rgba(1, 2, 3, 0.5)');
   assert.equal(core.withAlpha('rgb(1 2 3)', 2), 'rgba(1, 2, 3, 1)');
   assert.equal(core.withAlpha('red', 0.5), 'red');
+  // An app's own colour, as a hex: a clip's, a track's.
+  assert.equal(core.withAlpha('#79d920', 0.3), 'rgba(121, 217, 32, 0.3)');
+  assert.equal(core.withAlpha('#FA0', 1), 'rgba(255, 170, 0, 1)');
+  assert.equal(core.withAlpha('#79d92080', 0.5), 'rgba(121, 217, 32, 0.5)');
+  assert.equal(core.withAlpha('#79d9', 0.5), '#79d9');
   // The lit line: twice in the dark theme (a wide glow, then a tight one), once in the light.
   const strokes = [];
   const pen = {
@@ -571,6 +576,90 @@ test('a canvas takes the same ink: its gradient’s stops, its lit line’s two 
   strokes.length = 0;
   core.strokeLit({ ...pen, shadowBlur: undefined }, { accent: 'rgb(1, 2, 3)', glow: 0 }, {});
   assert.deepEqual(strokes, [[0, 'path']]);
+});
+
+test('a waveform on a canvas: its four layers in order, lit in the dark, matte where not played', () => {
+  const drawn = [];
+  globalThis.Path2D ??= class {
+    constructor(d) {
+      this.d = d;
+    }
+  };
+  const pen = {
+    save() {},
+    restore() {},
+    createLinearGradient: (x0, y0, x1, y1) => ({ ink: [y0, y1], addColorStop() {} }),
+    fill(path) {
+      drawn.push(['fill', path.d, this.fillStyle, this.shadowBlur]);
+    },
+    stroke(path) {
+      drawn.push(['stroke', path.d, this.strokeStyle, this.shadowBlur, this.lineWidth]);
+    },
+  };
+  const layers = core.waveLayers([0.5, 0.8, 0.4], [-0.4, -0.7, -0.2], 0, 20, 50, 40, { body: [0.3, 0.5, 0.2] });
+  const inks = { accent: 'rgb(121, 217, 32)', label: 'rgb(160, 170, 160)', glow: 0.55 };
+  core.paintWave(pen, inks, layers, { top: 10, foot: 90, mid: 50 });
+  assert.deepEqual(
+    drawn.map(([how, d]) => [how, d]),
+    [
+      ['fill', layers.peak],
+      ['fill', layers.body],
+      ['stroke', layers.top],
+      ['stroke', layers.foot],
+    ],
+  );
+  assert.equal(drawn[0][2], 'rgba(121, 217, 32, 0.3)');
+  assert.equal(drawn[0][3], 0, 'the band has no glow of its own');
+  assert.deepEqual(drawn[1][2].ink, [10, 90], 'the body is lit by the core ink');
+  assert.equal(drawn[1][3], core.WAVE_LOOK.played.bodyGlow);
+  assert.equal(drawn[2][2], 'rgba(121, 217, 32, 0.9)');
+  assert.equal(drawn[2][3], core.WAVE_LOOK.played.edgeGlow);
+  assert.equal(drawn[2][4], 1);
+  // The part not yet played: matte, in the label's tone, never glowing.
+  drawn.length = 0;
+  core.paintWave(pen, inks, layers, { top: 10, foot: 90, part: 'rest' });
+  assert.deepEqual(
+    drawn.map((each) => each[2]),
+    ['rgba(160, 170, 160, 0.2)', 'rgba(160, 170, 160, 0.34)', 'rgba(160, 170, 160, 0.5)', 'rgba(160, 170, 160, 0.5)'],
+  );
+  assert.ok(drawn.every((each) => each[3] === 0));
+  // A clip's own colour; the light theme does not glow.
+  drawn.length = 0;
+  core.paintWave(pen, { ...inks, glow: 0 }, layers, { top: 10, foot: 90, accent: '#3366ff', width: 0.5 });
+  assert.equal(drawn[0][2], 'rgba(51, 102, 255, 0.3)');
+  assert.ok(drawn.every((each) => each[3] === 0));
+  assert.equal(drawn[3][4], 0.5);
+  // No loudness measured, no body; nothing at all, nothing drawn.
+  drawn.length = 0;
+  core.paintWave(pen, inks, core.waveLayers([0.5, 0.8], [-0.4, -0.7], 0, 20, 50, 40), { top: 10, foot: 90 });
+  assert.deepEqual(
+    drawn.map(([how]) => how),
+    ['fill', 'stroke', 'stroke'],
+  );
+  drawn.length = 0;
+  core.paintWave(pen, inks, core.waveLayers([0.5], null, 0, 20, 50, 40), { top: 10, foot: 90 });
+  assert.equal(drawn.length, 0);
+});
+
+test('the waveform’s canvas look is the stylesheet’s', () => {
+  const css = read('css', 'plot.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = (selector) => {
+    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selectors = rule[1].split(',').map((each) => each.trim().replace(/\s+/g, ' '));
+      if (selectors.includes(selector)) return rule[2];
+    }
+    return '';
+  };
+  const figure = (selector, property) => Number(new RegExp(`${property}:\\s*([\\d.]+)`).exec(body(selector))?.[1]);
+  const blur = (selector) => Number(/drop-shadow\(0 0 ([\d.]+)px/.exec(body(selector))?.[1]);
+  const { played, rest } = core.WAVE_LOOK;
+  assert.equal(figure('.plot-wave-peak', 'fill-opacity'), played.peak);
+  assert.equal(figure('.plot-wave-edge', 'stroke-opacity'), played.edge);
+  assert.equal(blur('.plot-wave-body'), played.bodyGlow);
+  assert.equal(blur('.plot-wave-edge'), played.edgeGlow);
+  assert.equal(figure(".plot-wave-peak[data-part='rest']", 'fill-opacity'), rest.peak);
+  assert.equal(figure(".plot-wave-body[data-part='rest']", 'fill-opacity'), rest.body);
+  assert.equal(figure(".plot-wave-edge[data-part='rest']", 'stroke-opacity'), rest.edge);
 });
 
 // ── The stylesheet ─────────────────────────────────────────────────────────

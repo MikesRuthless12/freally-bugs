@@ -1,4 +1,4 @@
-/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core fe835cb07863) by its sync-kit.mjs — never edit. */
+/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core abed5c5312cd) by its sync-kit.mjs — never edit. */
 (function () {
   'use strict';
 
@@ -748,12 +748,23 @@ function inkStrength(kind, at) {
 
 // ── A canvas ───────────────────────────────────────────────────────────────
 
-/** `rgb(…)` or `rgba(…)` as the browser computes a colour, with `alpha` in place of its own. */
+/**
+ * `rgb(…)` or `rgba(…)` as the browser computes a colour, or a hex (`#rgb`, `#rrggbb`, `#rrggbbaa`:
+ * an app's own colour, a clip's or a track's), with `alpha` in place of its own. Any other colour
+ * is answered as it is.
+ */
 function withAlpha(colour, alpha) {
-  const parts = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(String(colour));
-  const held = Math.min(1, Math.max(0, alpha));
-  if (parts === null) return String(colour);
-  return `rgba(${parts[1]}, ${parts[2]}, ${parts[3]}, ${String(Math.round(held * 1000) / 1000)})`;
+  const held = String(Math.round(Math.min(1, Math.max(0, alpha)) * 1000) / 1000);
+  const text = String(colour).trim();
+  const hex = /^#([\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.exec(text);
+  if (hex !== null) {
+    const digits = hex[1].length === 3 ? [...hex[1]].map((digit) => digit + digit).join('') : hex[1];
+    const channel = (at) => Number.parseInt(digits.slice(at, at + 2), 16);
+    return `rgba(${channel(0)}, ${channel(2)}, ${channel(4)}, ${held})`;
+  }
+  const parts = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(text);
+  if (parts === null) return text;
+  return `rgba(${parts[1]}, ${parts[2]}, ${parts[3]}, ${held})`;
 }
 
 /**
@@ -838,5 +849,57 @@ function strokeLit(context, inks, path, width = 2) {
   context.restore();
 }
 
-  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, clockText: clockText, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, clockAxis: clockAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveLayers: waveLayers, wavePairs: wavePairs, onPixels: onPixels, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit };
+/**
+ * THE WAVEFORM'S LOOK, for a canvas: the figures `plot.css` gives `.plot-wave-*` in an SVG (the
+ * kit's test holds the two equal). `played`: the band's light, the edge's, and the glows' reach
+ * in px (each a share of `--plot-glow`, so none in the light theme); `rest`: the part not yet
+ * played, matte in the label's tone, with no glow.
+ */
+const WAVE_LOOK = Object.freeze({
+  played: Object.freeze({ peak: 0.3, edge: 0.9, bodyGlow: 3, edgeGlow: 2 }),
+  rest: Object.freeze({ peak: 0.2, body: 0.34, edge: 0.5 }),
+});
+
+/**
+ * A WAVEFORM IN DEPTH ON A CANVAS, as the stylesheet draws one in an SVG: `layers` is what
+ * `waveLayers(…)` answers. The band soft, the loudness lit from the centre line (the `core` ink,
+ * brightest at `mid`, reaching `top` and `foot`), and a fine lit edge along the band's top and
+ * its foot. `part: 'rest'` draws the part not yet played. `accent` is the wave's own colour where
+ * it is not the screen's (a clip's, a track's: a hex or an `rgb(…)`); `width` the edge's, in the
+ * canvas's user space (1: one CSS pixel on a canvas scaled by its pixel ratio). A layer that is
+ * empty is not drawn. `Path2D` takes each path as it is.
+ */
+function paintWave(context, inks, layers, options = {}) {
+  const { top = 0, foot = 0, mid = (top + foot) / 2, part = 'played', accent, width = 1 } = options;
+  const resting = part === 'rest';
+  const colour = resting ? inks.label : (accent ?? inks.accent);
+  const glow = resting ? 0 : inks.glow;
+  const look = resting ? WAVE_LOOK.rest : WAVE_LOOK.played;
+  const shine = (reach) => {
+    context.shadowColor = glow > 0 && reach > 0 ? withAlpha(colour, glow) : 'transparent';
+    context.shadowBlur = glow > 0 ? reach : 0;
+  };
+  context.save();
+  if (layers.peak !== '') {
+    shine(0);
+    context.fillStyle = withAlpha(colour, look.peak);
+    context.fill(new Path2D(layers.peak));
+  }
+  if (layers.body !== '') {
+    shine(resting ? 0 : WAVE_LOOK.played.bodyGlow);
+    context.fillStyle = resting ? withAlpha(colour, look.body) : canvasInk(context, colour, 'core', top, foot, mid);
+    context.fill(new Path2D(layers.body));
+  }
+  shine(resting ? 0 : WAVE_LOOK.played.edgeGlow);
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
+  context.lineWidth = width;
+  context.strokeStyle = withAlpha(colour, look.edge);
+  for (const edge of [layers.top, layers.foot]) {
+    if (edge !== '') context.stroke(new Path2D(edge));
+  }
+  context.restore();
+}
+
+  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, clockText: clockText, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, clockAxis: clockAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveLayers: waveLayers, wavePairs: wavePairs, onPixels: onPixels, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit, WAVE_LOOK: WAVE_LOOK, paintWave: paintWave };
 })();

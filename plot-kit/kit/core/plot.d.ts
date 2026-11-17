@@ -287,3 +287,26 @@ export function strokeLit(
   path?: Path2D | null,
   width?: number,
 ): void;
+/** The waveform's look on a canvas: `plot.css`'s `.plot-wave-*` figures. */
+export const WAVE_LOOK: Readonly<{
+  played: Readonly<{ peak: number; edge: number; bodyGlow: number; edgeGlow: number }>;
+  rest: Readonly<{ peak: number; body: number; edge: number }>;
+}>;
+/** A waveform in depth on a canvas: `waveLayers(…)`'s layers, as the stylesheet draws them. */
+export function paintWave(
+  context: CanvasRenderingContext2D,
+  inks: Pick<CanvasInks, 'accent' | 'label' | 'glow'>,
+  layers: WaveLayers,
+  options?: {
+    /** Where the core ink reaches, and its centre line (brightest). */
+    readonly top?: number;
+    readonly foot?: number;
+    readonly mid?: number;
+    /** `rest`: the part not yet played, matte. */
+    readonly part?: 'played' | 'rest';
+    /** The wave's own colour (a hex or an `rgb(…)`), where it is not the screen's accent. */
+    readonly accent?: string;
+    /** The edge's width, in the canvas's user space. */
+    readonly width?: number;
+  },
+): void;
