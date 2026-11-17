@@ -5,3 +5,6 @@ ui-kit/** -text
 # The cursor kit, the same (check-cursor-kit.mjs), and the sites' copy it makes.
 cursor-kit/kit/** -text
 cursor-kit/site/** -text
+
+# The plot kit, the same (check-plot-kit.mjs): every layer's version is the hash of its bytes.
+plot-kit/kit/** -text
