@@ -516,6 +516,16 @@ export function wavePairs(pairs) {
   };
 }
 
+/**
+ * A share (0 to 1) held to whole pixels of a plot `width` wide: a playhead moved by a media
+ * element's clock (sixty times a second) redraws its wave once for each pixel it crosses, and
+ * stands on a whole pixel. Found by Freally Sourcerer's preview.
+ */
+export function onPixels(share, width) {
+  if (!Number.isFinite(share) || !(width > 0)) return 0;
+  return Math.round(Math.min(1, Math.max(0, share)) * width) / width;
+}
+
 /** Where a share of a waveform (0 to 1) stands across it: the playhead's x. */
 export function waveX(share, x0, width) {
   const held = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;

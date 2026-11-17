@@ -1,4 +1,4 @@
-/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core b82392d59464) by its sync-kit.mjs — never edit. */
+/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core fe835cb07863) by its sync-kit.mjs — never edit. */
 (function () {
   'use strict';
 
@@ -520,6 +520,16 @@ function wavePairs(pairs) {
   };
 }
 
+/**
+ * A share (0 to 1) held to whole pixels of a plot `width` wide: a playhead moved by a media
+ * element's clock (sixty times a second) redraws its wave once for each pixel it crosses, and
+ * stands on a whole pixel. Found by Freally Sourcerer's preview.
+ */
+function onPixels(share, width) {
+  if (!Number.isFinite(share) || !(width > 0)) return 0;
+  return Math.round(Math.min(1, Math.max(0, share)) * width) / width;
+}
+
 /** Where a share of a waveform (0 to 1) stands across it: the playhead's x. */
 function waveX(share, x0, width) {
   const held = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;
@@ -828,5 +838,5 @@ function strokeLit(context, inks, path, width = 2) {
   context.restore();
 }
 
-  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, clockText: clockText, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, clockAxis: clockAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveLayers: waveLayers, wavePairs: wavePairs, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit };
+  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, clockText: clockText, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, clockAxis: clockAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveLayers: waveLayers, wavePairs: wavePairs, onPixels: onPixels, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit };
 })();

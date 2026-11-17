@@ -171,6 +171,7 @@ export function wavePairs(pairs: readonly (readonly [number, number])[]): {
   readonly lows: number[];
   readonly highs: number[];
 };
+export function onPixels(share: number, width: number): number;
 export function waveX(share: number, x0: number, width: number): number;
 
 export function barsUp(

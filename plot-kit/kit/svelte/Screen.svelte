@@ -29,6 +29,7 @@
     size = 'large',
     held = false,
     heldWord,
+    fit,
     accent,
     testId,
     className,
@@ -45,6 +46,8 @@
     held?: boolean | undefined;
     /** The word that says it is held, on the head. */
     heldWord?: string | undefined;
+    /** `tight` for a narrow screen: each figure on the head as wide as its own digits. */
+    fit?: 'tight' | undefined;
     /** The screen's own ink: any CSS colour. */
     accent?: string | undefined;
     testId?: string | undefined;
@@ -57,6 +60,7 @@
   class={className === undefined ? 'plot-screen' : `plot-screen ${className}`}
   data-size={size}
   data-held={held ? 'true' : 'false'}
+  data-fit={fit}
   aria-label={label}
   style:--plot-accent={accent}
   data-testid={testId}
