@@ -639,6 +639,17 @@ test('a waveform on a canvas: its four layers in order, lit in the dark, matte w
   drawn.length = 0;
   core.paintWave(pen, inks, core.waveLayers([0.5], null, 0, 20, 50, 40), { top: 10, foot: 90 });
   assert.equal(drawn.length, 0);
+  // Paths kept between frames are drawn as they are, never parsed again; a null layer is skipped.
+  const kept = { peak: new Path2D('M0 0'), body: null, top: new Path2D('M1 1'), foot: new Path2D('M2 2') };
+  core.paintWave(pen, inks, kept, { top: 10, foot: 90 });
+  assert.deepEqual(
+    drawn.map(([how, d]) => [how, d]),
+    [
+      ['fill', 'M0 0'],
+      ['stroke', 'M1 1'],
+      ['stroke', 'M2 2'],
+    ],
+  );
 });
 
 test('the waveform’s canvas look is the stylesheet’s', () => {

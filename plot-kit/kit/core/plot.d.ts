@@ -292,11 +292,18 @@ export const WAVE_LOOK: Readonly<{
   played: Readonly<{ peak: number; edge: number; bodyGlow: number; edgeGlow: number }>;
   rest: Readonly<{ peak: number; body: number; edge: number }>;
 }>;
+/** A waveform's layers for a canvas: path strings (`waveLayers(…)`'s), or `Path2D`s kept between frames. */
+export interface CanvasWaveLayers {
+  readonly peak: string | Path2D | null;
+  readonly body: string | Path2D | null;
+  readonly top: string | Path2D | null;
+  readonly foot: string | Path2D | null;
+}
 /** A waveform in depth on a canvas: `waveLayers(…)`'s layers, as the stylesheet draws them. */
 export function paintWave(
   context: CanvasRenderingContext2D,
   inks: Pick<CanvasInks, 'accent' | 'label' | 'glow'>,
-  layers: WaveLayers,
+  layers: CanvasWaveLayers,
   options?: {
     /** Where the core ink reaches, and its centre line (brightest). */
     readonly top?: number;

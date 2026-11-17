@@ -1,4 +1,4 @@
-/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core abed5c5312cd) by its sync-kit.mjs — never edit. */
+/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core b1935af5beed) by its sync-kit.mjs — never edit. */
 (function () {
   'use strict';
 
@@ -867,7 +867,8 @@ const WAVE_LOOK = Object.freeze({
  * its foot. `part: 'rest'` draws the part not yet played. `accent` is the wave's own colour where
  * it is not the screen's (a clip's, a track's: a hex or an `rgb(…)`); `width` the edge's, in the
  * canvas's user space (1: one CSS pixel on a canvas scaled by its pixel ratio). A layer that is
- * empty is not drawn. `Path2D` takes each path as it is.
+ * empty (or `null`) is not drawn. Each layer is a path string, which `Path2D` takes as it is, or a
+ * `Path2D` already made: a canvas repainted every frame keeps its waves' paths and parses none.
  */
 function paintWave(context, inks, layers, options = {}) {
   const { top = 0, foot = 0, mid = (top + foot) / 2, part = 'played', accent, width = 1 } = options;
@@ -875,20 +876,22 @@ function paintWave(context, inks, layers, options = {}) {
   const colour = resting ? inks.label : (accent ?? inks.accent);
   const glow = resting ? 0 : inks.glow;
   const look = resting ? WAVE_LOOK.rest : WAVE_LOOK.played;
+  const drawn = (layer) => layer !== '' && layer !== null && layer !== undefined;
+  const path = (layer) => (typeof layer === 'string' ? new Path2D(layer) : layer);
   const shine = (reach) => {
     context.shadowColor = glow > 0 && reach > 0 ? withAlpha(colour, glow) : 'transparent';
     context.shadowBlur = glow > 0 ? reach : 0;
   };
   context.save();
-  if (layers.peak !== '') {
+  if (drawn(layers.peak)) {
     shine(0);
     context.fillStyle = withAlpha(colour, look.peak);
-    context.fill(new Path2D(layers.peak));
+    context.fill(path(layers.peak));
   }
-  if (layers.body !== '') {
+  if (drawn(layers.body)) {
     shine(resting ? 0 : WAVE_LOOK.played.bodyGlow);
     context.fillStyle = resting ? withAlpha(colour, look.body) : canvasInk(context, colour, 'core', top, foot, mid);
-    context.fill(new Path2D(layers.body));
+    context.fill(path(layers.body));
   }
   shine(resting ? 0 : WAVE_LOOK.played.edgeGlow);
   context.lineJoin = 'round';
@@ -896,7 +899,7 @@ function paintWave(context, inks, layers, options = {}) {
   context.lineWidth = width;
   context.strokeStyle = withAlpha(colour, look.edge);
   for (const edge of [layers.top, layers.foot]) {
-    if (edge !== '') context.stroke(new Path2D(edge));
+    if (drawn(edge)) context.stroke(path(edge));
   }
   context.restore();
 }
