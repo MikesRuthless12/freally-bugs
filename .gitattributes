@@ -11,3 +11,6 @@ plot-kit/kit/** -text
 
 # The EULA kit, the same (check-eula-kit.mjs): every layer's version is the hash of its bytes.
 eula-kit/kit/** -text
+
+# The intro kit, the same (check-intro-kit.mjs): its files are hashed byte for byte.
+intro-kit/kit/** -text
