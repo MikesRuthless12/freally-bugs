@@ -115,6 +115,7 @@ An SVG in the kit's classes. This is the whole skeleton; an app that is not Reac
 - **The inks' ids are page-wide.** Give each plot its own prefix: `nextInkPrefix()`, or the framework's own id (`usePlotInks()` in React). A shape names its ink with `inkUrl(prefix, 'body')`.
 - **`inkDefsMarkup(prefix, options)`** writes the `<defs>` as a string, for a page or Svelte's `{@html}`. `inkDefs` answers the same as plain data, for a template.
 - **A small screen** (`data-size="small"`) has no head: the drawing alone, a figure in its corner (`plot-corner-text`, placed by `cornerY`).
+- **A narrow screen with a head** (`data-fit="tight"`, the components' `fit="tight"`): each figure on the head as wide as its own digits, so three short figures keep to one line.
 - **Waiting:** a `<text class="plot-waiting">` in the middle of the plot, in the app's words. Nothing else is drawn.
 - **A held moment** (frozen, paused): `data-held="true"` on the screen dims the drawing, not the figures.
 
@@ -183,6 +184,8 @@ The part not yet played wears the same three layers, matte, in the label's tone 
 ```
 
 For the best picture, measure three figures for each slice when the wave is analysed: its highest sample, its lowest, and its RMS.
+
+⚠ **A playhead that moves with playback** (a media element's clock, sixty times a second): pass `onPixels(share, width)` as the played share, so the lit layers are drawn again once for each pixel the playhead crosses and it stands on a whole pixel.
 
 ## A canvas
 

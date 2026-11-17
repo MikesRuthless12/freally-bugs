@@ -383,6 +383,20 @@ test('a slow wave is traced where it is: a slice on one side of the centre, a ha
   assert.match(edge, /stroke-width:\s*1;/);
 });
 
+test('a moving playhead is held to whole pixels, and a narrow screen has a tight head', () => {
+  assert.equal(core.onPixels(0.42, 560), 235 / 560);
+  assert.equal(core.onPixels(0.4201, 560), core.onPixels(0.42, 560));
+  assert.equal(core.onPixels(2, 560), 1);
+  assert.equal(core.onPixels(Number.NaN, 560), 0);
+  assert.equal(core.onPixels(0.5, 0), 0);
+  // The playhead it gives stands on a whole pixel.
+  assert.ok(Number.isInteger(core.waveX(core.onPixels(0.3333, 560), 0, 560)));
+  const css = read('css', 'plot.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /\.plot-screen\[data-fit='tight'\] \.plot-readout dd\s*\{[^}]*min-inline-size:\s*0/);
+  // ⚠ The glass's shade at the foot is held to a depth, never a share of a tall screen alone.
+  assert.match(css, /transparent min\(26%, 28px\)/);
+});
+
 test('bars stand on the foot or lie across, and nothing has no bar', () => {
   const scale = core.countScale(100, 100);
   const up = core.barsUp([100, 50, 0, Number.NaN], 0, 80, 100, scale.y, 2);
