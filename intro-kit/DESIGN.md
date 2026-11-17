@@ -24,7 +24,7 @@ The owner, 2026-11-17, in order:
   - violin behind (long notes on the chord tones, the leading tone in bar 2);
   - 808 sub, kick, clap on 3, hats with 1/16 and 1/32 rolls.
   Rendered by Oscillate's own engine (factory.grandpiano, factory.violin, factory.kick808 / subbass, factory.clap808, factory.hat808, factory.openhat808) through its companion export (one WAV stem per track), mixed into the intro's audio.
-- **The picture moves with the same notes:** each piano note presses its key (it goes down and lights green) under the finger that plays it; the fingers press and lift; the waveform bars bounce with the mix; the piano's strings flash where the hammers strike; the F glows on the downbeats; light rises from struck keys; the camera pushes in toward the keys on the drop and pulls back to the whole icon as the hands return to the icon's pose.
+- **The picture moves with the same notes:** each piano note presses its key (it goes down and lights green) under the finger that plays it; the fingers press and lift; the waveform bars bounce with the mix; the piano's strings flash where the hammers strike; the F glows on the downbeats; light rises from struck keys. ⛔ The camera stands still: the icon stays the same size in the same place throughout (the owner, 2026-11-17, having watched it: *"i do not want a closeup, only for the icon to stay the same size"*; *"do not do a closeup"*; it first pushed in toward the keys and back).
 - **Rendering:** WebGL, one fragment shader over the image: a finger's press displaces its pixels (a soft capsule from knuckle to tip), a key's press darkens, drops and lights its quad, a bar's amplitude scales it about the centre line.
 
 ### Measured (source pixels, 1254 × 1254)

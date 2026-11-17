@@ -16,7 +16,9 @@ Every Freally app opens with its own intro, a Freally staple. The owner, 2026-11
 | `core` | `intro.js` and `intro.d.ts`: the engine. WebGL2, four passes a frame: the face (the scene's own fragment shader over the icon), sparks, the camera (focus, scale, tilt, the window's edge fading), bloom. Every frame is a function of its time, so frames can be drawn again exactly. |
 | `scene-<app>` | One app's scene: `scene.js` and `scene.d.ts` (its shader and its timeline, `frame(ms)`), `music.json` (its note list) and `intro.wav` (its sound). |
 
-`scene-oscillate` is the reference: the hands at the piano play the piano part of a four-bar dark trap phrase. Each note presses its finger and lights its key, strikes its hammer and flashes the strings; the bars and the neon move with the 808; the camera pushes in on the hands and back.
+`scene-oscillate` is the reference: the hands at the piano play the piano part of a four-bar dark trap phrase. Each note presses its finger and lights its key, strikes its hammer and flashes the strings; the bars and the neon move with the 808.
+
+⛔ **No close-up: the icon stays the same size** (the owner, 2026-11-17, having watched Oscillate's: *"i do not want a closeup, only for the icon to stay the same size"*; *"do not do a closeup"*). Every scene's camera stands still from the first frame to the last: `scale: 1`, `focus: [0.5, 0.5]`, no `tilt`, no `shift`, `edge: 0`; it may fade in where it stands. Only what is inside the icon moves. Pin it in the app with a test like Oscillate's `src/splash/splash.camera.test.ts`.
 
 ## Making an app's scene (its own session does it, never a subagent)
 
