@@ -27,6 +27,12 @@ const { driveShippedApp, oscillateIsRunning, shippedExe } = await from('scripts/
 process.chdir(OSCILLATE);
 
 const MUSIC = JSON.parse(readFileSync(resolve(process.argv[2]), 'utf8'));
+// ⛔ A sampled part (`sample`) is played from its file by mix-stems.mjs, never rendered here.
+const PARTS = MUSIC.tracks.filter((part) => part.sample === undefined);
+if (PARTS.length === 0) {
+  console.log('every part is sampled: nothing to render (mix-stems.mjs <music.json> - <out.wav>)');
+  process.exit(0);
+}
 const OUT = resolve(process.argv[3] ?? 'target/intro-music');
 const WORK = resolve('target/probe-runs/render-intro-music');
 const PROFILE = join(WORK, 'profile');
@@ -56,14 +62,13 @@ try {
   });
   // ⛔ A new project comes with its template's tracks (Vocal, Guitar, Drums, Keys). Each would
   // export a silent stem, and one sharing a part's name stood in for it in the mix (MIDI Master,
-  // 2026-11-17: its "Keys" part was mixed from the template's empty Keys). Only the parts stay.
+  // 2026-11-17: its "Keys" part was mixed from the template's empty Keys). They are removed
+  // AFTER the parts are added: removing every track first left a project with none, and the
+  // window went with it (MIDI Master's render: "Target page, context or browser has been closed").
   const { arrangement } = await invoke(win, 'arrangement_state');
-  for (const { id, name } of arrangement.tracks) {
-    await invoke(win, 'mixer_remove_track', { track: id });
-    console.log(`removed the template's ${name}`);
-  }
+  const template = arrangement.tracks.map(({ id, name }) => ({ id, name }));
   const length = Math.ceil(MUSIC.endBeat + 1) * PPQ;
-  for (const part of MUSIC.tracks) {
+  for (const part of PARTS) {
     const track = await addTrack(win, 'midi', part.name);
     const at = (await invoke(win, 'device_rack', { track })).cards.length;
     await invoke(win, 'device_add', { track, uid: part.device, at });
@@ -87,6 +92,10 @@ try {
     });
     const rack = await invoke(win, 'device_rack', { track });
     console.log(`${part.name}: ${part.notes.length} notes on ${rack.cards.map((card) => card.name).join(', ')}`);
+  }
+  for (const { id, name } of template) {
+    await invoke(win, 'mixer_remove_track', { track: id });
+    console.log(`removed the template's ${name}`);
   }
   // Settings ▸ Export's folder, so the companion export asks no dialog.
   await win.getByTestId('panel-button-settings').click();
