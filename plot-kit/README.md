@@ -1,0 +1,200 @@
+# The Freally plot kit
+
+The pen every Freally app draws its data with: a curve, an envelope, a waveform, a spectrum, a meter, a graph, a usage or progress chart.
+
+The owner, 2026-11-16, on Freally Oscillate's plugin display: *"can you ensure that all my apps (including Freally MIDI Master) have this look and feel, this is PHENOMENAL!"*; *"can you have my whole app look that good … and all my lines that crisp and clean for my entire UI?"*. The pictures he approved are `Desktop\Freally Oscillate - look samples\display-AFTER-*.png`. This kit is that pen, cut out of Oscillate so no app rebuilds it.
+
+## What the pen is
+
+- **Shapes filled with light:** a gradient of the accent, strong where the value is high and gone by the foot. By level (the plot's own height), never a flat block.
+- **Curves smooth:** a monotone curve through every measured point that never overshoots. The pen is smoothed, never the data.
+- **Lines lit and crisp:** round joins, 1 px lines on whole device pixels, a soft glow in the dark theme and none in the light.
+- **A calibrated grid** behind the drawing, its figures in the mono face, the drawing sunk in a glass screen.
+- **Only what the data says:** nothing is drawn before the data arrives (the screen says it is waiting). Both themes.
+
+`demo/index.html` draws every piece once, from the kit's own files. Open it from disk (`?theme=light` for the light theme).
+
+## The layers
+
+An app takes the layers it draws with. Each is a folder of `kit/`.
+
+| Layer | What it is | Who takes it |
+|---|---|---|
+| `core` | `plot.js` and `plot.d.ts`: the geometry and the inks, plain functions, no framework | every app |
+| `css` | `plot.css`: the classes and the `--plot-*` properties | every app |
+| `react` | `plot-react.js` and its types: the pieces as React components | a React app |
+| `classic` | `plot.js` as a classic script (`window.FreallyPlot`), generated from `core` at every seal | a page with no build step |
+
+A Svelte layer (`svelte/`) is to be added to the kit, not written in an app. Until it is, a Svelte app takes `core` and `css` and writes the markup below in its own components. That is on the kit: the geometry, the inks and the classes are the kit's.
+
+## Taking it into an app
+
+1. Sync the layers into the web UI's root (the folder that holds `src/` and `scripts/`):
+
+   ```
+   node "Freally Bugs/plot-kit/sync-kit.mjs" "<web UI root>" --layers=core,css
+   node "Freally Bugs/plot-kit/sync-kit.mjs" "<web UI root>" --layers=core,css,react
+   node "Freally Bugs/plot-kit/sync-kit.mjs" "<root>" --dir=link/src --layers=classic,css
+   ```
+
+   The layers land in `<root>/src/plot-kit/` (or `<root>/<dir>/plot-kit/`) with their `manifest.json`, and the gate in `<root>/scripts/check-plot-kit.mjs`.
+2. Add the gate to the app's checks: `node scripts/check-plot-kit.mjs` (`--dir=link/src` for the second form). It fails on an edited, missing or added file, and on a copy behind the kit's source.
+3. Keep the copy out of the app's formatter and linter (`src/plot-kit/` in `.prettierignore` and the ESLint ignores): it is the kit's bytes, not the app's code.
+4. Load the stylesheet once (`import './plot-kit/css/plot.css'`, or a `<link>`), after the app's own tokens.
+5. Move each drawing onto the pen: its geometry from `core`, its classes from `css`. A test pins each one (it draws from data, and nothing without it). Show the owner a before and after picture of every surface, in both themes.
+
+⛔ **Synced, never edited.** A change lands here first, is sealed, and every app syncs it. An app does not copy the pen by hand, and does not edit its copy.
+
+After a change to the kit:
+
+```
+node plot-kit/sync-kit.mjs --seal
+node --test plot-kit/
+node plot-kit/demo/shoot.mjs "<out prefix>" "<a folder with node_modules/playwright>"
+```
+
+## The properties the pen reads
+
+Every colour, glow and face is a custom property. `plot.css` gives each a default in both themes, so an app without the fleet's tokens is drawn right. An app with them (`ui-kit`'s `theme.css`, or its own tokens of the same names) is followed as it is.
+
+| Property | What it is | Follows, where the app has it |
+|---|---|---|
+| `--plot-accent` | the picture's ink: a shape's light and its lit line | `--color-primary` |
+| `--plot-ink` | figures on the screen's head, a live dot, a ladder's lit cells | `--color-display-ink` |
+| `--plot-label` | the grid, the rulers, the labels | `--color-display-label`, `--color-text-2` |
+| `--plot-ground` | the screen's ground | `--color-display-bg` |
+| `--plot-border` | the screen's border | `--color-ctl-line` |
+| `--plot-warn` | a ladder's top cells | `--color-warning` |
+| `--plot-glow` | how much a lit line glows: 55% dark, 0% light | set by the kit |
+| `--plot-well`, `--plot-edge` | the screen sunk in the chassis, its lit edge | `--kit-well-shadow`, `--kit-lit-edge` |
+| `--plot-figure-glow` | a figure's glow on the head | `--kit-display-glow` |
+| `--plot-face`, `--plot-mono` | the words' face, the figures' face | `--font-ui`, `--font-mono` |
+
+- **A screen's own colour:** set `--plot-accent` on the screen, or on anything around it: `style="--plot-accent: var(--family-space)"`. Use a colour that changes with the theme: a pale accent that reads on the dark ground does not on the light one.
+- **Themes:** the app writes `data-theme` on `<html>` (the fleet's rule: two themes, no skins). The kit's light values are under `:root[data-theme='light']`.
+- **The accent is the picture's only.** No control is coloured with it: the knobs keep the fleet's green and the toggles their four looks. The kit sets no cursor.
+
+## The markup
+
+An SVG in the kit's classes. This is the whole skeleton; an app that is not React writes it in its own components.
+
+```html
+<figure class="plot-screen" data-size="large" aria-label="What the picture shows, in words">
+  <div class="plot-head">
+    <span class="plot-title"><span class="plot-led" aria-hidden="true"></span>Decay</span>
+    <dl class="plot-readouts">
+      <div class="plot-readout"><dt>RT60</dt><dd dir="ltr">1.84 s</dd></div>
+    </dl>
+  </div>
+  <svg class="plot" viewBox="0 0 800 138" aria-hidden="true">
+    <defs><!-- inkDefs(prefix, { top, foot }) : one linearGradient for each ink -->
+      <linearGradient id="p1-body" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="116">
+        <stop offset="0" class="plot-fade" data-kind="body" data-at="top" />
+        <stop offset="0.55" class="plot-fade" data-kind="body" data-at="mid" />
+        <stop offset="1" class="plot-fade" data-kind="body" data-at="foot" />
+      </linearGradient>
+    </defs>
+    <g class="plot-grid"><!-- a row for each figure of the scale -->
+      <line x1="36" y1="10" x2="786" y2="10" data-zero="true" />
+      <text x="30" y="14" text-anchor="end" class="plot-grid-text">0</text>
+    </g>
+    <g class="plot-grid" data-axis="across"><!-- an upright for each named mark -->
+      <line x1="130" y1="0" x2="130" y2="116" />
+    </g>
+    <path d="…areaTo(points, foot)" class="plot-fill" fill="url(#p1-body)" />
+    <path d="…lineThrough(points)" class="plot-line" />
+    <line x1="36" y1="116.5" x2="786" y2="116.5" class="plot-ruler-base" />
+    <line x1="130" y1="116" x2="130" y2="120" class="plot-ruler-tick" />
+    <text x="130" y="133" text-anchor="middle" class="plot-ruler-text">200 ms</text>
+  </svg>
+</figure>
+```
+
+- **The inks' ids are page-wide.** Give each plot its own prefix: `nextInkPrefix()`, or the framework's own id (`usePlotInks()` in React). A shape names its ink with `inkUrl(prefix, 'body')`.
+- **`inkDefsMarkup(prefix, options)`** writes the `<defs>` as a string, for a page or Svelte's `{@html}`. `inkDefs` answers the same as plain data, for a template.
+- **A small screen** (`data-size="small"`) has no head: the drawing alone, a figure in its corner (`plot-corner-text`, placed by `cornerY`).
+- **Waiting:** a `<text class="plot-waiting">` in the middle of the plot, in the app's words. Nothing else is drawn.
+- **A held moment** (frozen, paused): `data-held="true"` on the screen dims the drawing, not the figures.
+
+### The classes
+
+| Class | What it draws |
+|---|---|
+| `plot-screen`, `plot-head`, `plot-title`, `plot-led`, `plot-readouts`, `plot-readout` | the glass screen and its head |
+| `plot-legend`, `plot-legend-item`, `plot-swatch` | a key to the shapes |
+| `plot` | the SVG or the canvas a picture is drawn in |
+| `plot-grid` (+ `data-axis="across"`), `plot-grid-text` | the rows and the uprights, and the scale's figures |
+| `plot-ruler-base`, `plot-ruler-tick`, `plot-ruler-text` | the ruler under the plot |
+| `plot-fade` (+ `data-kind`, `data-at`) | an ink's stops |
+| `plot-fill` | a shape filled from an ink |
+| `plot-line` (+ `data-weight="fine"`, `data-kind="dotted"`) | the lit line |
+| `plot-unity`, `plot-trend` | the line of no change; a quiet line |
+| `plot-now`, `plot-dots` | the value now; a cloud of points |
+| `plot-flat`, `plot-behind` (+ `data-weight="faint"`), `plot-zone` | a flat wedge; what lies behind; a zone told apart |
+| `plot-wave`, `plot-playhead`, `plot-centre` | a waveform, its playhead, a centre line |
+| `plot-column`, `plot-column-top` | a standing bar and its lit top |
+| `plot-track`, `plot-run` | a lying bar or a progress bar: its track and its lit run |
+| `plot-cell` (+ `data-lit`, `data-hot`) | a ladder's cells |
+| `plot-ring-track`, `plot-ring`, `plot-figure` | a progress ring and the figure at its heart |
+| `plot-marker`, `plot-marker-text`, `plot-split`, `plot-word`, `plot-corner-text`, `plot-waiting` | marks and words on the plot |
+
+## The core, by what an app draws
+
+| To draw | Use |
+|---|---|
+| a curve through measured points | `realPoints`, `lineThrough`, `areaTo`, `smoothThrough` |
+| evenly spaced bins (a decay, a spectrum) | `binPoints`, `binsWithin`, `steadied` |
+| a change against no change | `areaBetween`, `lineAt`, the `swing` ink |
+| a scale up the plot | `levelScale` (decibels, a signed value), `countScale` (counts, sizes) |
+| a scale across | `linearAxis`, `hzScale`, `marksOver`, `spaced` |
+| a waveform and its played part | `waveArea`, `waveX` |
+| bars | `barsUp`, `barsAcross`, `barsAcrossHeight` |
+| a meter, a ladder | `meterCells`, `ladderCells`, `ladderCellY` |
+| a progress ring or bar | `ringArc`, `progressWidth` |
+| figures | `timeText`, `readoutTime`, `dbText`, `peakText`, `signedText`, `hzText`, `percentText` |
+| a live figure kept on the plot | `heldIn`, `levelDb` |
+| the inks | `inkDefs`, `inkDefsMarkup`, `inkId`, `inkUrl`, `nextInkPrefix`, `INK_STOPS` |
+
+## A canvas
+
+A canvas wears the same pen from the same properties.
+
+```js
+const inks = readInks(canvas); // colours as rgb(…), the glow, the faces: read again on a theme change
+context.fillStyle = canvasInk(context, inks.accent, 'body', top, foot);
+context.fill(new Path2D(areaTo(points, foot)));
+strokeLit(context, inks, new Path2D(lineThrough(points)));
+context.strokeStyle = withAlpha(inks.label, 0.2); // a grid row
+context.moveTo(x0, crisp(row.y, devicePixelRatio)); // 1 px on a whole device pixel
+```
+
+- Every path function answers an SVG path string, which `Path2D` takes as it is.
+- Put the canvas in a `plot-screen` with class `plot`: the glass, the head and the figures are the stylesheet's.
+- `INK_STOPS` carries the stops' strengths for a canvas; `plot.css` carries the same figures for an SVG. The kit's test holds the two equal.
+
+## The React layer
+
+`react/plot-react.js`: `Screen`, `Plot`, `Inks`, `Rows`, `Uprights`, `Ruler`, `Shape`, `Now`, `Ladder`, `Waiting`, `BarsUp`, `BarsAcross`, `Ring`, `Wave`, and `usePlotInks()` for a plot's ink prefix. Plain JavaScript on `createElement`: it needs no JSX transform, and `plot-react.d.ts` types it.
+
+```jsx
+const inks = usePlotInks();
+<Screen title="Decay" label="The tail's decay over two seconds" readouts={readouts} accent="var(--family-space)">
+  <Plot width={800} height={138}>
+    <Inks inks={inks} top={10} foot={116} />
+    <Rows rows={scale.rows} x0={36} width={750} gutter={36} />
+    <Shape points={points} fills={[{ d: areaTo(points, 116), ink: inkUrl(inks, 'body') }]} />
+    <Ruler marks={marks} x0={36} y={116} width={750} />
+    <Ladder x={792} height={116} db={-12.8} />
+  </Plot>
+</Screen>
+```
+
+## What the kit refuses
+
+`node --test plot-kit/` holds, among the pen's own rules:
+
+- the core imports nothing and every function it exports is typed;
+- the stylesheet names only `plot-*` classes, sets no cursor, styles no toggle and writes a colour only where the pen's properties get their defaults;
+- the stylesheet's ink stops equal the core's;
+- the classic copy is the core, generated, with nothing left out;
+- an app's copy that is edited, short, long or behind the source is refused by the gate.
