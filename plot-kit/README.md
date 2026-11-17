@@ -201,7 +201,7 @@ context.moveTo(x0, crisp(row.y, devicePixelRatio)); // 1 px on a whole device pi
 ```
 
 - Every path function answers an SVG path string, which `Path2D` takes as it is.
-- A waveform: `paintWave(context, inks, waveLayers(…), { top, foot, mid, accent, part })` draws its four layers as the stylesheet does (`WAVE_LOOK` carries the figures). `accent` is the wave's own colour where it is not the screen's (a clip's, as a hex or an `rgb(…)`); `part: 'rest'` the part not yet played. On a canvas repainted every frame, keep the layers (or their `Path2D`s) and build them again only when the wave or its place changes.
+- A waveform: `paintWave(context, inks, waveLayers(…), { top, foot, mid, accent, part })` draws its four layers as the stylesheet does (`WAVE_LOOK` carries the figures). `accent` is the wave's own colour where it is not the screen's (a clip's, as a hex or an `rgb(…)`); `part: 'rest'` the part not yet played. On a canvas repainted every frame, keep the layers as `Path2D`s (it takes them as they are) and build them again only when the wave or its place changes.
 - Put the canvas in a `plot-screen` with class `plot`: the glass, the head and the figures are the stylesheet's.
 - `INK_STOPS` carries the stops' strengths for a canvas; `plot.css` carries the same figures for an SVG. The kit's test holds the two equal.
 
