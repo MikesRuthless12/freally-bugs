@@ -1,0 +1,31 @@
+# The Freally intro kit
+
+Every Freally app opens with its own intro, a Freally staple. The owner, 2026-11-17: *"i want all my apps to have the same type of intro to start the app as Oscillate does … it will be a "Freally" staple"*; *"all my apps need to have a "REALLY GOOD" intro … with their own types of stuff … something visual and something that will be remembered by "EVERY END USER""*; *"i want them all to play their own trap beat though, that is a standard"*. His words in full, and the measurements behind Oscillate's scene, are in `DESIGN.md`.
+
+## The staple (the same in every app)
+
+- A transparent, frameless window centred on the screen, nothing else in it; the app's own window appears behind it.
+- The app's icon brought to life in real time. It **starts and ends on the icon exactly as it is**; in between, the app visibly does its job inside its icon, to the beat.
+- **Its own trap beat:** metallic hats, a punchy dry trap snare, an 808, and the app's own lead. Rendered through the owner's library instruments; the picture runs on the music's clock. Under 12 s with the fade.
+- *Skip the splash screen* in Settings ▸ General once it has played through. Reduced motion shows the still, silent.
+
+## The layers
+
+| Layer | What it is |
+|---|---|
+| `core` | `intro.js` and `intro.d.ts`: the engine. WebGL2, four passes a frame: the face (the scene's own fragment shader over the icon), sparks, the camera (focus, scale, tilt, the window's edge fading), bloom. Every frame is a function of its time, so frames can be drawn again exactly. |
+| `scene-<app>` | One app's scene: `scene.js` and `scene.d.ts` (its shader and its timeline, `frame(ms)`), `music.json` (its note list) and `intro.wav` (its sound). |
+
+`scene-oscillate` is the reference: the hands at the piano play the piano part of a four-bar dark trap phrase. Each note presses its finger and lights its key, strikes its hammer and flashes the strings; the bars and the neon move with the 808; the camera pushes in on the hands and back.
+
+## Making an app's scene (its own session does it, never a subagent)
+
+1. **Measure the icon:** where each part you will move is, in the icon's own pixels.
+2. **Compose the beat:** `tools/compose-<app>.mjs` writes `kit/scene-<app>/music.json`. Use the shape of `compose-oscillate.mjs`, the library's `factory.*` ids from Oscillate's `scripts/presets/wavetable/manifest.json`, and `finalBeat` and `endBeat`.
+3. **Render it** through the owner's library: `node tools/render-with-oscillate.mjs <music.json> <out dir>`. ⚠ It opens one Oscillate window: a screen turn, said to the other sessions first. Then `node tools/mix-stems.mjs <music.json> <out>/<project>.oscillate.export/stems kit/scene-<app>/intro.wav`.
+4. **Write the scene:** `kit/scene-<app>/scene.js` with the interface `core/intro.d.ts` names (`canvas`, `face`, `fit`, `duration`, `shader`, `frame(ms)`). Drive everything from `music.json`.
+5. **Look at it:** copy `demo/oscillate.html` to `demo/<app>.html`. `demo/frames.mjs` draws chosen moments headless, through a Playwright from a `node_modules` junction (never committed), and `demo/serve.mjs` serves it to watch with sound.
+6. **Seal:** `node sync-kit.mjs --seal`, only when your own scene's files are the ones changed. Then sync into the app: `node sync-kit.mjs "<web UI root>" --layers=core,scene-<app>`. This writes `src/intro-kit/` and `scripts/check-intro-kit.mjs`; add the gate to the app's checks.
+7. **The window:** follow Freally Oscillate's `src/splash/` (commit `0012aaa0` on `integrate/m12-14`): `PLAY_MS` is the scene's `duration`, and Rust's `SPLASH_MS` is `PLAY_MS + 420`. A test holds those and the sound's length, and the still under reduced motion.
+
+⛔ **Synced, never edited in an app.** A change to the engine lands here, is sealed, and every app syncs it.
