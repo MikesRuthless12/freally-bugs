@@ -1,9 +1,9 @@
 {
-  "version": "dd13105b33d4",
+  "version": "69a17326e527",
   "layers": {
     "core": "55afac61ccbe",
     "scene-oscillate": "f4ee5d6401e0",
-    "scene-sourcerer": "522f9d6dcf40"
+    "scene-sourcerer": "25a9dbd2201a"
   },
   "files": {
     "core/intro.d.ts": "111e9162452ff2be89826d2a8a6d453cf3dec6800f25ad28e4dcf5d3a36bd099",
@@ -15,6 +15,6 @@
     "scene-sourcerer/intro.wav": "05da20af0441ce666a8f5c1364ad8ab5b0814ef74bf8b2002a91d211a41f5152",
     "scene-sourcerer/music.json": "59c869dce496b367688f43681d3b5f776ee81920ec17e365e45ef883b58d4423",
     "scene-sourcerer/scene.d.ts": "3090790f062f3648f05d1f1a6e25b3b23995307424ec7cde48c4a3b91dcebab7",
-    "scene-sourcerer/scene.js": "08312ecfd41b75f6469435c14569e1f226d6b7c5b302fab99c6e4e0e3dc927a7"
+    "scene-sourcerer/scene.js": "42f4a281b0264fdf3be0f37e44a9fa72c5875189bed74ab9ab69fde81d3e8af3"
   }
 }
