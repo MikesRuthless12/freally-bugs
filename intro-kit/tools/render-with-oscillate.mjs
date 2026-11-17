@@ -109,7 +109,10 @@ try {
     );
   console.log('files', walk(OUT).join(' | '));
 } finally {
+  // ⛔ The sound put back BEFORE the app closes: a session that has ended cannot be unmuted, and
+  // Windows keeps its mute against the program's path. Closing first left WebView2's shared
+  // runtime muted, and every Freally app's intro silent (2026-11-17).
+  await quiet.restore().catch(() => null);
   await browser.close().catch(() => {});
   app.kill();
-  await quiet.restore().catch(() => null);
 }
