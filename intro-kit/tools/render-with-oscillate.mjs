@@ -54,6 +54,14 @@ try {
   await invoke(win, 'arrangement_edit', {
     edit: { do: 'setTimeSigMap', map: [{ tick: 0, numerator: 4, denominator: 4 }] },
   });
+  // ⛔ A new project comes with its template's tracks (Vocal, Guitar, Drums, Keys). Each would
+  // export a silent stem, and one sharing a part's name stood in for it in the mix (MIDI Master,
+  // 2026-11-17: its "Keys" part was mixed from the template's empty Keys). Only the parts stay.
+  const { arrangement } = await invoke(win, 'arrangement_state');
+  for (const { id, name } of arrangement.tracks) {
+    await invoke(win, 'mixer_remove_track', { track: id });
+    console.log(`removed the template's ${name}`);
+  }
   const length = Math.ceil(MUSIC.endBeat + 1) * PPQ;
   for (const part of MUSIC.tracks) {
     const track = await addTrack(win, 'midi', part.name);
