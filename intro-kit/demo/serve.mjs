@@ -30,6 +30,10 @@ const TYPES = {
 export function serveFleet(port = 0) {
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    if (path === '/favicon.ico') {
+      response.writeHead(204).end();
+      return;
+    }
     const file = normalize(join(ROOT, path));
     if (!file.startsWith(ROOT + sep) || !existsSync(file) || !statSync(file).isFile()) {
       response.writeHead(404).end();

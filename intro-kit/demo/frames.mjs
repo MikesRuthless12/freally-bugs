@@ -26,7 +26,7 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-  await page.goto(`http://127.0.0.1:${port}/Freally%20Bugs/intro-kit/demo/oscillate.html?dpr=1`);
+  await page.goto(`http://127.0.0.1:${port}/Freally%20Bugs/intro-kit/demo/oscillate.html?dpr=1${process.env.FRAME_QUERY ?? ''}`);
   await page.waitForFunction(() => window.ready === true, null, { timeout: 30_000 });
   if (errors.length > 0) throw new Error(errors.join(' | '));
   const shots = [];
