@@ -47,7 +47,14 @@ mkdirSync(process.env.HANDSCORE_DATA_DIR, { recursive: true });
 
 const settle = (ms) => new Promise((done) => setTimeout(done, ms));
 const quiet = muteApp({ exe: EXE, hold: join(WORK, 'mute.hold') });
-const app = await driveShippedApp(PORT, { exe: EXE, profile: PROFILE, readySelector: null });
+// ⛔ The page silenced by the browser (--mute-audio), never by Windows: a mute kept against
+// WebView2's shared runtime silenced every Freally intro, twice (2026-11-17).
+const app = await driveShippedApp(PORT, {
+  exe: EXE,
+  profile: PROFILE,
+  readySelector: null,
+  browserArgs: ['--mute-audio'],
+});
 const browser = app.page.context().browser();
 const win = await pageOf(browser, 'main');
 
