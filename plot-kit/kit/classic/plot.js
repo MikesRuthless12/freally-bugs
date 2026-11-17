@@ -1,4 +1,4 @@
-/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core 5d043f6714a2) by its sync-kit.mjs — never edit. */
+/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core b82392d59464) by its sync-kit.mjs — never edit. */
 (function () {
   'use strict';
 
@@ -54,6 +54,22 @@ function readoutTime(seconds) {
   if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return NONE;
   if (seconds < 1) return `${String(Math.round(seconds * 1000))} ms`;
   return `${seconds.toFixed(seconds < 10 ? 2 : 1)} s`;
+}
+
+/**
+ * Seconds as a clock shows them: `0:00`, `1:30`, `1:02:05`. For a track, a file, a transport:
+ * anything minutes long, where `timeText`'s seconds would read as `210 s`. Whole seconds,
+ * rounded down (a clock shows the second it is in).
+ */
+function clockText(seconds) {
+  if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return NONE;
+  const whole = Math.floor(seconds + 1e-9);
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const rest = String(whole % 60).padStart(2, '0');
+  return hours > 0
+    ? `${String(hours)}:${String(minutes).padStart(2, '0')}:${rest}`
+    : `${String(minutes)}:${rest}`;
 }
 
 /** Decibels as a readout: `−4.2 dB`. */
@@ -148,6 +164,27 @@ function linearAxis(span, width, gap = 44) {
   const reach = span > 0 ? span : 1;
   const x = (value) => (Math.min(Math.max(value, 0), reach) / reach) * width;
   const step = niceStep(reach, Math.max(2, Math.floor(width / 64)));
+  return { span: reach, x, marks: spaced(marksOver(0, reach, step, x), width, gap) };
+}
+
+/** The steps a clock's ruler takes, seconds: 1, 2, 5, 10, 15 and 30 of a second, a minute, then hours. */
+const CLOCK_STEPS = [
+  1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400,
+];
+
+/**
+ * A CLOCK'S WINDOW over `seconds` (a file, a track, a take), `width` px wide: as `linearAxis`,
+ * with its marks on a clock's own steps (5 s, 30 s, 1 min, 5 min … never 7 s or 250 s), so a
+ * 3:33 file is marked each 30 s and an hour-long one each 5 min. Name the marks with
+ * `clockText`. Under a second or two, where a clock has no step, use `linearAxis`.
+ */
+function clockAxis(seconds, width, gap = 44) {
+  const reach = seconds > 0 ? seconds : 1;
+  const x = (value) => (Math.min(Math.max(value, 0), reach) / reach) * width;
+  const most = Math.max(2, Math.floor(width / 64));
+  const step =
+    CLOCK_STEPS.find((each) => reach / each <= most) ??
+    86400 * niceStepOver(reach / 86400, most);
   return { span: reach, x, marks: spaced(marksOver(0, reach, step, x), width, gap) };
 }
 
@@ -412,6 +449,77 @@ function waveArea(peaks, x0, width, mid, half, from = 0, to = 1) {
   return `${up}${down} Z`;
 }
 
+/**
+ * A WAVEFORM IN DEPTH, as a real one is seen: not one filled outline.
+ *
+ * `highs` and `lows` are each slice's highest and lowest SAMPLE, −1 to 1, as an analysis
+ * answers them. A dense slice straddles the centre (its low under it, its high over it) and
+ * the two make an envelope; a slow wave's slice lies on one side (an 808's tail, a sub), and
+ * the two trace the wave itself where it is, a hair apart. `lows` left out, the wave is known
+ * by its loudest sample alone and is drawn the same both ways (`highs` as magnitudes).
+ *
+ * - `peak`: the band between each slice's low and its high, closed;
+ * - `body`: the loudness INSIDE that band (`body`: each slice's RMS, 0 to 1), about the centre
+ *   and never outside the band: the dense part of the sound, which the eye reads as its
+ *   weight. Empty where no `body` is given: the kit draws no loudness nobody measured;
+ * - `top` and `foot`: the band's two edges as open lines, for the lit line along each. Where
+ *   the band is a hair thick they are the wave's own trace, so a slow wave is never lost.
+ *
+ * `from` and `to` (shares of the whole) draw a part: the played part is the same shapes over a
+ * shorter span, so its edge is exactly where the playhead stands. Straight segments: a
+ * waveform's corners are its data. Every path empty with fewer than two slices.
+ */
+function waveLayers(highs, lows, x0, width, mid, half, options = {}) {
+  const { body, from = 0, to = 1 } = options;
+  const none = { peak: '', body: '', top: '', foot: '' };
+  const count = highs.length;
+  if (count < 2 || !(to > from)) return none;
+  const first = Math.max(0, Math.floor(from * (count - 1) + 1e-9));
+  const last = Math.min(count - 1, Math.ceil(to * (count - 1) - 1e-9));
+  if (last <= first) return none;
+  const step = width / (count - 1);
+  const sample = (value) => (Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0);
+  const mirrored = lows === undefined || lows === null || lows.length !== count;
+  // ⚠ A slice whose low is given above its high is the same band, the other way up.
+  const high = (at) => (mirrored ? Math.abs(sample(highs[at])) : Math.max(sample(highs[at]), sample(lows[at])));
+  const low = (at) => (mirrored ? -Math.abs(sample(highs[at])) : Math.min(sample(highs[at]), sample(lows[at])));
+  const x = (at) => x0 + Math.min(Math.max(at, from * (count - 1)), to * (count - 1)) * step;
+  const y = (value) => mid - value * half;
+  const out = (value) => {
+    let path = '';
+    for (let at = first; at <= last; at += 1) {
+      path += `${at === first ? 'M' : ' L'}${fixed(x(at))} ${fixed(y(value(at)))}`;
+    }
+    return path;
+  };
+  const back = (value) => {
+    let path = '';
+    for (let at = last; at >= first; at -= 1) path += ` L${fixed(x(at))} ${fixed(y(value(at)))}`;
+    return path;
+  };
+  const top = out(high);
+  const foot = out(low);
+  let inside = '';
+  if (body !== undefined && body !== null && body.length === count) {
+    const loud = (at) => (Number.isFinite(body[at]) ? Math.min(1, Math.max(0, body[at])) : 0);
+    // The loudness about the centre, held inside the band; where the band lies wholly to one
+    // side of it, on the band's nearer edge (no thickness: nothing is drawn outside the wave).
+    const held = (at, value) => Math.min(high(at), Math.max(low(at), value));
+    const up = (at) => held(at, loud(at));
+    const down = (at) => Math.min(up(at), held(at, -loud(at)));
+    inside = `${out(up)}${back(down)} Z`;
+  }
+  return { peak: `${top}${back(low)} Z`, body: inside, top, foot };
+}
+
+/** `[low, high]` pairs, as an analysis answers a wave's slices, as the two lists `waveLayers` takes. */
+function wavePairs(pairs) {
+  return {
+    lows: pairs.map((pair) => pair[0]),
+    highs: pairs.map((pair) => pair[1]),
+  };
+}
+
 /** Where a share of a waveform (0 to 1) stands across it: the playhead's x. */
 function waveX(share, x0, width) {
   const held = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;
@@ -529,7 +637,9 @@ function cornerY(endY, height) {
  * - `body` the main shapes, `soft` a shape under them: from the plot's top to its foot;
  * - `up` and `down` two halves drawn from a centre line outwards;
  * - `swing` light that grows away from a line of no change, both ways, nothing at the line;
- *   `sway` the same, soft: a shape's own mass under the light of what changes.
+ *   `sway` the same, soft: a shape's own mass under the light of what changes;
+ * - `core` the other way about: brightest AT a centre line and falling off towards the plot's
+ *   edges, the light inside a waveform's body.
  */
 const INK_STOPS = Object.freeze({
   body: Object.freeze({ top: 0.72, mid: 0.4, foot: 0.1 }),
@@ -538,6 +648,7 @@ const INK_STOPS = Object.freeze({
   down: Object.freeze({ top: 0.2, mid: 0.08, foot: 0 }),
   swing: Object.freeze({ top: 0.66, zero: 0.04 }),
   sway: Object.freeze({ top: 0.2, zero: 0.02 }),
+  core: Object.freeze({ top: 0.34, zero: 0.96 }),
 });
 
 /** Where a fall ink's middle stop sits, as a share of its run. */
@@ -564,7 +675,8 @@ function nextInkPrefix() {
 /**
  * THE INKS A PLOT DEFINES, as plain data: one gradient for each ink, running up the plot in
  * user space (so two shapes at one level wear one tone). `top` and `foot` the level axis's
- * ends, px; `centre` adds `up` and `down`; `zero` adds `swing` (and `sway` with `soft`).
+ * ends, px; `centre` adds `up`, `down` and `core`; `zero` adds `swing` (and `sway` with
+ * `soft`).
  * Each stop is `{ offset, kind, at }`: draw it as
  * `<stop offset class="plot-fade" data-kind data-at>` (`inkDefsMarkup` writes that).
  */
@@ -581,22 +693,26 @@ function inkDefs(prefix, { top, foot, centre, zero, soft = false }) {
     ],
   });
   const out = [fall('body', top, foot), fall('soft', top, foot)];
-  if (centre !== undefined) out.push(fall('up', centre, top), fall('down', centre, foot));
+  /** An ink about a line: its `top` strength at both ends of the plot, its `zero` at the line. */
+  const about = (kind, line) => {
+    const share = foot > top ? Math.min(1, Math.max(0, (line - top) / (foot - top))) : 0.5;
+    return {
+      id: inkId(prefix, kind),
+      kind,
+      y1: top,
+      y2: foot,
+      stops: [
+        { offset: 0, kind, at: 'top' },
+        { offset: share, kind, at: 'zero' },
+        { offset: 1, kind, at: 'top' },
+      ],
+    };
+  };
+  if (centre !== undefined) {
+    out.push(fall('up', centre, top), fall('down', centre, foot), about('core', centre));
+  }
   if (zero !== undefined) {
-    const share = foot > top ? Math.min(1, Math.max(0, (zero - top) / (foot - top))) : 0.5;
-    for (const kind of soft ? ['swing', 'sway'] : ['swing']) {
-      out.push({
-        id: inkId(prefix, kind),
-        kind,
-        y1: top,
-        y2: foot,
-        stops: [
-          { offset: 0, kind, at: 'top' },
-          { offset: share, kind, at: 'zero' },
-          { offset: 1, kind, at: 'top' },
-        ],
-      });
-    }
+    for (const kind of soft ? ['swing', 'sway'] : ['swing']) out.push(about(kind, zero));
   }
   return out;
 }
@@ -712,5 +828,5 @@ function strokeLit(context, inks, path, width = 2) {
   context.restore();
 }
 
-  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit };
+  window.FreallyPlot = { timeText: timeText, readoutTime: readoutTime, clockText: clockText, dbText: dbText, peakText: peakText, signedText: signedText, hzText: hzText, percentText: percentText, levelDb: levelDb, niceStep: niceStep, niceStepOver: niceStepOver, spaced: spaced, marksOver: marksOver, linearAxis: linearAxis, clockAxis: clockAxis, HZ_FROM: HZ_FROM, HZ_TO: HZ_TO, hzScale: hzScale, levelScale: levelScale, countScale: countScale, heldIn: heldIn, crisp: crisp, smoothThrough: smoothThrough, realPoints: realPoints, lineThrough: lineThrough, straightThrough: straightThrough, areaTo: areaTo, areaBetween: areaBetween, lineAt: lineAt, steadied: steadied, binsWithin: binsWithin, binPoints: binPoints, waveArea: waveArea, waveLayers: waveLayers, wavePairs: wavePairs, waveX: waveX, barsUp: barsUp, barsAcross: barsAcross, barsAcrossHeight: barsAcrossHeight, METER_CELL: METER_CELL, METER_GAP: METER_GAP, METER_FLOOR_DB: METER_FLOOR_DB, ladderCells: ladderCells, meterCells: meterCells, ladderCellY: ladderCellY, ringArc: ringArc, progressWidth: progressWidth, cornerY: cornerY, INK_STOPS: INK_STOPS, INK_MID: INK_MID, inkId: inkId, inkUrl: inkUrl, nextInkPrefix: nextInkPrefix, inkDefs: inkDefs, inkDefsMarkup: inkDefsMarkup, inkStrength: inkStrength, withAlpha: withAlpha, readInks: readInks, canvasInk: canvasInk, strokeLit: strokeLit };
 })();

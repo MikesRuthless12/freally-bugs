@@ -20,6 +20,7 @@ import {
   manifestFor,
   manifestOf,
   seal,
+  unsealed,
   versionOf,
 } from './sync-kit.mjs';
 
@@ -190,6 +191,34 @@ test('labels that do not touch, and a linear window with nice steps', () => {
   assert.equal(core.linearAxis(0, 100).span, 1);
 });
 
+test('a clock’s ruler steps as a clock does, and its figures are a transport’s', () => {
+  assert.equal(core.clockText(0), '0:00');
+  assert.equal(core.clockText(5), '0:05');
+  assert.equal(core.clockText(90), '1:30');
+  assert.equal(core.clockText(213), '3:33');
+  assert.equal(core.clockText(3725), '1:02:05');
+  // A clock shows the second it is in, never the next one early.
+  assert.equal(core.clockText(59.99), '0:59');
+  assert.equal(core.clockText(null), '—');
+  assert.equal(core.clockText(-1), '—');
+  assert.equal(core.clockText(Number.NaN), '—');
+  const marks = (seconds) => core.clockAxis(seconds, 560).marks.map((mark) => mark.value);
+  // A 3:33 file: each half minute, never each ten seconds named "210 s".
+  assert.deepEqual(marks(213), [0, 30, 60, 90, 120, 150, 180, 210]);
+  assert.deepEqual(marks(3600), [0, 600, 1200, 1800, 2400, 3000, 3600]);
+  assert.deepEqual(marks(12), [0, 2, 4, 6, 8, 10, 12]);
+  // Days long: whole clock steps still.
+  assert.deepEqual(marks(259200), [0, 43200, 86400, 129600, 172800, 216000, 259200]);
+  // At most about a mark each 64 px, whatever the length.
+  for (const seconds of [1, 7, 45, 333, 5000, 40000, 900000, 9e7]) {
+    const axis = core.clockAxis(seconds, 560);
+    assert.ok(axis.marks.length <= 10, `${seconds} s: ${axis.marks.length} marks`);
+    assert.ok(axis.marks.length >= 1);
+    assert.equal(axis.x(seconds), 560);
+  }
+  assert.equal(core.clockAxis(0, 100).span, 1);
+});
+
 test('the frequency scale is logarithmic, 20 Hz to 20 kHz, its ends named', () => {
   const scale = core.hzScale(700);
   assert.equal(scale.at(20), 0);
@@ -261,6 +290,89 @@ test('a waveform is one closed shape about its centre, and its played part ends 
   assert.deepEqual(figures(odd).slice(0, 4), [0, 50, 10, 10]);
   assert.equal(core.waveArea([1], 0, 10, 50, 40), '');
   assert.equal(core.waveArea(peaks, 0, 10, 50, 40, 0.5, 0.5), '');
+});
+
+test('a waveform in depth: each slice from its lowest sample to its highest, its loudness inside', () => {
+  const highs = [0, 0.5, 1, 0.5, 0];
+  const lows = [0, -0.25, -0.5, -0.25, 0];
+  const body = [0, 0.2, 0.4, 0.2, 0];
+  const drawn = core.waveLayers(highs, lows, 10, 400, 50, 40, { body });
+  // ⛔ Not the same above and below: each slice from its own low to its own high.
+  assert.equal(
+    drawn.peak,
+    'M10.0 50.0 L110.0 30.0 L210.0 10.0 L310.0 30.0 L410.0 50.0 L410.0 50.0 L310.0 60.0 L210.0 70.0 L110.0 60.0 L10.0 50.0 Z',
+  );
+  assert.equal(drawn.top, 'M10.0 50.0 L110.0 30.0 L210.0 10.0 L310.0 30.0 L410.0 50.0');
+  assert.equal(drawn.foot, 'M10.0 50.0 L110.0 60.0 L210.0 70.0 L310.0 60.0 L410.0 50.0');
+  // ⛔ The loudness lies inside the band, every slice, both ways.
+  assert.equal(
+    drawn.body,
+    'M10.0 50.0 L110.0 42.0 L210.0 34.0 L310.0 42.0 L410.0 50.0 L410.0 50.0 L310.0 58.0 L210.0 66.0 L110.0 58.0 L10.0 50.0 Z',
+  );
+  // No loudness given: none is drawn, and none is made up from the peaks.
+  assert.equal(core.waveLayers(highs, lows, 10, 400, 50, 40).body, '');
+  assert.equal(core.waveLayers(highs, lows, 10, 400, 50, 40, { body: [0.1] }).body, '');
+  // No lows given: the loudest sample, the same both ways.
+  assert.equal(core.waveLayers(highs, null, 10, 400, 50, 40).peak, core.waveArea(highs, 10, 400, 50, 40));
+  assert.equal(core.waveLayers([-0.5, 0.5], null, 0, 10, 50, 40).top, 'M0.0 30.0 L10.0 30.0');
+  // A part of it ends exactly at the playhead, every layer.
+  const part = core.waveLayers(highs, lows, 10, 400, 50, 40, { body, from: 0, to: 0.375 });
+  for (const d of [part.peak, part.body, part.top, part.foot]) {
+    const xs = figures(d).filter((_, at) => at % 2 === 0);
+    assert.equal(Math.max(...xs), core.waveX(0.375, 10, 400));
+  }
+  assert.deepEqual(core.waveLayers([1], [0], 0, 10, 50, 40), { peak: '', body: '', top: '', foot: '' });
+  // A sample past full scale is held to it; one that is no number is silence.
+  assert.equal(core.waveLayers([4, Number.NaN], [-4, Number.NaN], 0, 10, 50, 40).top, 'M0.0 10.0 L10.0 50.0');
+  // The light inside it is brightest at its centre line.
+  const inks = core.inkDefs('w', { top: 10, foot: 90, centre: 50 });
+  const ink = inks.find((each) => each.kind === 'core');
+  assert.deepEqual(
+    ink.stops.map((stop) => [stop.offset, stop.at]),
+    [
+      [0, 'top'],
+      [0.5, 'zero'],
+      [1, 'top'],
+    ],
+  );
+  assert.ok(core.INK_STOPS.core.zero > core.INK_STOPS.core.top);
+});
+
+test('a slow wave is traced where it is: a slice on one side of the centre, a hair thick', () => {
+  // An 808's tail: every slice above the centre, its low and its high a hair apart.
+  const pairs = [
+    [0.3, 0.34],
+    [0.34, 0.4],
+    [0.36, 0.4],
+    [0.2, 0.36],
+  ];
+  const { lows, highs } = core.wavePairs(pairs);
+  assert.deepEqual(lows, [0.3, 0.34, 0.36, 0.2]);
+  assert.deepEqual(highs, [0.34, 0.4, 0.4, 0.36]);
+  const drawn = core.waveLayers(highs, lows, 0, 30, 50, 50);
+  // ⛔ Both edges are ABOVE the centre line (50): the wave is drawn where it is, never
+  // stretched down to the centre, and never mirrored under it.
+  const ys = (d) => figures(d).filter((_, at) => at % 2 === 1);
+  assert.deepEqual(ys(drawn.top), [33, 30, 30, 32]);
+  assert.deepEqual(ys(drawn.foot), [35, 33, 32, 40]);
+  for (const y of [...ys(drawn.top), ...ys(drawn.foot)]) assert.ok(y < 50);
+  // The loudness never leaves the band: where the band is above the centre, it sits on the
+  // band's nearer edge with no thickness.
+  const body = core.waveLayers(highs, lows, 0, 30, 50, 50, { body: [0.1, 0.1, 0.5, 0.3] }).body;
+  const inside = ys(body);
+  const tops = ys(drawn.top);
+  const feet = ys(drawn.foot);
+  inside.slice(0, 4).forEach((y, at) => assert.ok(y >= tops[at] && y <= feet[at], `slice ${at}`));
+  // A pair given the other way up is the same band.
+  assert.equal(
+    core.waveLayers([0.3, 0.2], [0.34, 0.36], 0, 10, 50, 50).peak,
+    core.waveLayers([0.34, 0.36], [0.3, 0.2], 0, 10, 50, 50).peak,
+  );
+  // ⛔ Its edge is 1 px however the plot is stretched: the trace is never lost.
+  const css = read('css', 'plot.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const edge = /\.plot-wave-edge\s*\{([^}]*)\}/.exec(css)[1];
+  assert.match(edge, /vector-effect:\s*non-scaling-stroke/);
+  assert.match(edge, /stroke-width:\s*1;/);
 });
 
 test('bars stand on the foot or lie across, and nothing has no bar', () => {
@@ -344,6 +456,7 @@ test('a plot’s inks run up the plot in user space, each its own id', () => {
     [
       ['up', 50, 0],
       ['down', 50, 100],
+      ['core', 0, 100],
     ],
   );
   const swing = core.inkDefs('p3', { top: 10, foot: 110, zero: 35, soft: true });
@@ -561,6 +674,42 @@ test('the manifest names every file, each layer’s version and the kit’s, and
   assert.equal(layerOf('react/plot-react.js'), 'react');
   // What is on disk is what the files hash to now: the kit was sealed after its last change.
   assert.deepEqual(JSON.parse(readFileSync(join(KIT, 'manifest.json'), 'utf8')), manifest);
+});
+
+test('only a seal seals: a source being changed is said to be, and a sync refuses it', () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'plot-kit-seal-'));
+  try {
+    const source = join(scratch, 'kit');
+    cpSync(KIT, source, { recursive: true });
+    seal(source);
+    assert.deepEqual(unsealed(source), []);
+    // A file changed after the seal (someone is working on the kit).
+    writeFileSync(join(source, 'css', 'plot.css'), `${readFileSync(join(source, 'css', 'plot.css'), 'utf8')}/* wip */
+`);
+    assert.deepEqual(unsealed(source), ['css/plot.css changed since the seal']);
+    seal(source);
+    // The core changed: the generated copy is no longer the one it makes, too.
+    writeFileSync(join(source, 'core', 'plot.js'), `${readFileSync(join(source, 'core', 'plot.js'), 'utf8')}export const wip = 1;
+`);
+    assert.deepEqual(unsealed(source).sort(), [
+      'classic/plot.js is not the one core/plot.js makes',
+      'core/plot.js changed since the seal',
+    ]);
+    // A file added, and one gone.
+    seal(source);
+    writeFileSync(join(source, 'css', 'extra.css'), '');
+    rmSync(join(source, 'react', 'plot-react.d.ts'));
+    assert.deepEqual(unsealed(source).sort(), [
+      'css/extra.css is not in the manifest',
+      'react/plot-react.d.ts is in the manifest and gone',
+    ]);
+    rmSync(join(source, 'manifest.json'));
+    assert.deepEqual(unsealed(source), ['the kit has no manifest: it was never sealed']);
+    // The kit itself, as committed, is sealed.
+    assert.deepEqual(unsealed(KIT), []);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });
 
 test('an app takes the layers it draws with, and the gate holds them byte for byte', () => {

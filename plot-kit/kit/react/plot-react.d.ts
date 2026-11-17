@@ -158,12 +158,17 @@ export function Ring(props: {
 }): ReactElement;
 
 export function Wave(props: {
-  readonly peaks: readonly number[];
+  /** Each slice's highest sample, −1 to 1 (or its loudest, 0 to 1, with no `lows`). */
+  readonly highs: readonly number[];
+  /** Each slice's lowest sample, −1 to 1; left out, drawn the same both ways. */
+  readonly lows?: readonly number[] | null | undefined;
+  /** Each slice's loudness (RMS), 0 to 1: the bright body inside the band. */
+  readonly body?: readonly number[] | null | undefined;
   readonly x0: number;
   readonly width: number;
   readonly mid: number;
   readonly half: number;
-  /** How much has played, 0 to 1; left out, no played part and no playhead. */
+  /** How much has played, 0 to 1; left out, the whole wave is lit and there is no playhead. */
   readonly played?: number | null | undefined;
   readonly inks: string;
   readonly testId?: string | undefined;

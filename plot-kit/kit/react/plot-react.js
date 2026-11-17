@@ -23,7 +23,7 @@ import {
   lineThrough,
   meterCells,
   ringArc,
-  waveArea,
+  waveLayers,
   waveX,
 } from '../core/plot.js';
 
@@ -331,21 +331,41 @@ export function Ring({ cx, cy, r, share, stroke = 6, testId, children }) {
 }
 
 /**
- * A WAVEFORM: the whole wave behind, its played part (`played`, 0 to 1) in the accent's light
- * over it, the centre line, and the playhead where the played part ends.
+ * A WAVEFORM IN DEPTH (`waveLayers`): the band between each slice's lowest and highest sample
+ * (`lows`, `highs`) a soft halo, the loudness inside it (`body`) a bright body lit from the
+ * centre line, a fine lit edge along its top and its foot. With
+ * `played` (0 to 1) the whole wave is drawn matte and its played part lit over it, the playhead
+ * where that part ends; without it the whole wave is lit. ⚠ The plot's inks need its centre
+ * line: `<Inks … centre={mid} />` (the `core` ink).
  */
-export function Wave({ peaks, x0, width, mid, half, played, inks, testId }) {
-  const whole = waveArea(peaks, x0, width, mid, half);
-  if (whole === '') return null;
+export function Wave({ highs, lows, body, x0, width, mid, half, played, inks, testId }) {
+  const whole = waveLayers(highs, lows, x0, width, mid, half, { body });
+  if (whole.peak === '') return null;
   const share = played === undefined || played === null ? null : played;
-  const part = share === null ? '' : waveArea(peaks, x0, width, mid, half, 0, share);
+  const lit =
+    share === null ? whole : waveLayers(highs, lows, x0, width, mid, half, { body, from: 0, to: share });
+  const layers = (drawn, part) =>
+    drawn.peak !== '' &&
+    h(
+      'g',
+      { key: part, 'data-part': part },
+      h('path', { d: drawn.peak, className: 'plot-wave-peak', 'data-part': part }),
+      drawn.body !== '' &&
+        h('path', {
+          d: drawn.body,
+          className: 'plot-wave-body',
+          'data-part': part,
+          fill: part === 'rest' ? undefined : inkUrl(inks, 'core'),
+        }),
+      h('path', { d: drawn.top, className: 'plot-wave-edge', 'data-part': part }),
+      h('path', { d: drawn.foot, className: 'plot-wave-edge', 'data-part': part }),
+    );
   return h(
     'g',
     tested(testId),
     h('line', { x1: x0, y1: mid, x2: x0 + width, y2: mid, className: 'plot-centre' }),
-    h('path', { d: whole, className: 'plot-wave' }),
-    part !== '' &&
-      h('path', { d: part, className: 'plot-fill', 'data-part': 'played', fill: inkUrl(inks, 'body') }),
+    share !== null && layers(whole, 'rest'),
+    layers(lit, 'played'),
     share !== null &&
       h('line', {
         x1: waveX(share, x0, width),

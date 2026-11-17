@@ -3,10 +3,13 @@
  * Seals the Freally plot kit and copies the layers an app takes into it.
  *
  *   node plot-kit/sync-kit.mjs --seal
- *       only re-seal: kit/classic/plot.js and kit/manifest.json
+ *       seal: write kit/classic/plot.js and kit/manifest.json from the kit's files.
+ *       ⛔ The kit's own work, after its tests: an app never seals.
  *   node plot-kit/sync-kit.mjs "<web UI root>" [--layers=core,css,react]
- *       re-seal, then copy those layers (default: core,css) into <root>/src/plot-kit/
- *       and the gate into <root>/scripts/check-plot-kit.mjs
+ *       copy those layers (default: core,css) of the SEALED kit into <root>/src/plot-kit/
+ *       and the gate into <root>/scripts/check-plot-kit.mjs. ⛔ It seals nothing: a source
+ *       whose files are not its manifest's (someone is changing the kit) is refused, so an
+ *       app's sync can never seal, or carry off, work in progress.
  *   node plot-kit/sync-kit.mjs "<root>" --dir=<folder> --layers=classic,css
  *       the same into <root>/<folder>/plot-kit/ (a page with no build step: no src/)
  *
@@ -139,6 +142,34 @@ export function seal(dir = KIT) {
   return manifest;
 }
 
+/**
+ * Why the kit in `dir` is not sealed, as sentences, or none: its manifest is the hash of its
+ * files as they are, and its generated layer is the one its core makes. ⚠ A sync refuses an
+ * unsealed source: its files are being changed, and its tests have not run on them.
+ */
+export function unsealed(dir = KIT) {
+  const at = join(dir, MANIFEST);
+  if (!existsSync(at)) return ['the kit has no manifest: it was never sealed'];
+  const sealed = JSON.parse(readFileSync(at, 'utf8'));
+  const now = manifestOf(dir);
+  const out = [];
+  for (const path of new Set([...Object.keys(sealed.files), ...Object.keys(now.files)])) {
+    if (!(path in now.files)) out.push(`${path} is in the manifest and gone`);
+    else if (!(path in sealed.files)) out.push(`${path} is not in the manifest`);
+    else if (sealed.files[path] !== now.files[path]) out.push(`${path} changed since the seal`);
+  }
+  const core = join(dir, 'core', 'plot.js');
+  const made = join(dir, 'classic', 'plot.js');
+  if (existsSync(core) && existsSync(made)) {
+    const coreVersion = versionOf(
+      Object.fromEntries(Object.entries(now.files).filter(([path]) => layerOf(path) === 'core')),
+    );
+    if (readFileSync(made, 'utf8') !== classic(readFileSync(core, 'utf8'), coreVersion))
+      out.push('classic/plot.js is not the one core/plot.js makes');
+  }
+  return out;
+}
+
 /** The manifest an app holds: the kit's version, the layers it took, and only their files. */
 export function manifestFor(manifest, layers) {
   const unknown = layers.filter((layer) => !(layer in manifest.layers));
@@ -170,14 +201,29 @@ export function copyLayers(manifest, layers, dest, from = KIT) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const manifest = seal();
-  process.stdout.write(
-    `plot-kit ${manifest.version} sealed (${Object.keys(manifest.files).length} files; ${Object.entries(
+  const said = (manifest, word) =>
+    `plot-kit ${manifest.version} ${word} (${Object.keys(manifest.files).length} files; ${Object.entries(
       manifest.layers,
     )
       .map(([layer, version]) => `${layer} ${version}`)
-      .join(', ')})\n`,
-  );
+      .join(', ')})\n`;
+  let manifest;
+  if (process.argv.includes('--seal')) {
+    manifest = seal();
+    process.stdout.write(said(manifest, 'sealed'));
+  } else {
+    // ⛔ A sync copies the sealed kit and seals nothing.
+    const open = unsealed();
+    if (open.length > 0) {
+      process.stderr.write(
+        `⛔ the kit's source is not sealed, so nothing was copied:\n  · ${open.join('\n  · ')}\n` +
+          `  It is being changed. Wait for its next seal (the kit's own session runs --seal after its tests).\n`,
+      );
+      process.exit(1);
+    }
+    manifest = JSON.parse(readFileSync(join(KIT, MANIFEST), 'utf8'));
+    process.stdout.write(said(manifest, 'is sealed'));
+  }
   const flag = (name) =>
     process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
   const layers = (flag('layers') ?? DEFAULT_LAYERS.join(','))

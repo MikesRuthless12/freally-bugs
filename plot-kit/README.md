@@ -37,7 +37,7 @@ A Svelte layer (`svelte/`) is to be added to the kit, not written in an app. Unt
    node "Freally Bugs/plot-kit/sync-kit.mjs" "<root>" --dir=link/src --layers=classic,css
    ```
 
-   The layers land in `<root>/src/plot-kit/` (or `<root>/<dir>/plot-kit/`) with their `manifest.json`, and the gate in `<root>/scripts/check-plot-kit.mjs`.
+   The layers land in `<root>/src/plot-kit/` (or `<root>/<dir>/plot-kit/`) with their `manifest.json`, and the gate in `<root>/scripts/check-plot-kit.mjs`. ⛔ A sync copies the sealed kit and seals nothing: if it answers *the kit's source is not sealed*, the kit is being changed. Wait for its next seal.
 2. Add the gate to the app's checks: `node scripts/check-plot-kit.mjs` (`--dir=link/src` for the second form). It fails on an edited, missing or added file, and on a copy behind the kit's source.
 3. Keep the copy out of the app's formatter and linter (`src/plot-kit/` in `.prettierignore` and the ESLint ignores): it is the kit's bytes, not the app's code.
 4. Load the stylesheet once (`import './plot-kit/css/plot.css'`, or a `<link>`), after the app's own tokens.
@@ -131,7 +131,8 @@ An SVG in the kit's classes. This is the whole skeleton; an app that is not Reac
 | `plot-unity`, `plot-trend` | the line of no change; a quiet line |
 | `plot-now`, `plot-dots` | the value now; a cloud of points |
 | `plot-flat`, `plot-behind` (+ `data-weight="faint"`), `plot-zone` | a flat wedge; what lies behind; a zone told apart |
-| `plot-wave`, `plot-playhead`, `plot-centre` | a waveform, its playhead, a centre line |
+| `plot-wave-peak`, `plot-wave-body`, `plot-wave-edge` (+ `data-part="rest"`), `plot-playhead`, `plot-centre` | a waveform in depth, its playhead, a centre line |
+| `plot-wave` | a waveform's outline alone |
 | `plot-column`, `plot-column-top` | a standing bar and its lit top |
 | `plot-track`, `plot-run` | a lying bar or a progress bar: its track and its lit run |
 | `plot-cell` (+ `data-lit`, `data-hot`) | a ladder's cells |
@@ -146,14 +147,40 @@ An SVG in the kit's classes. This is the whole skeleton; an app that is not Reac
 | evenly spaced bins (a decay, a spectrum) | `binPoints`, `binsWithin`, `steadied` |
 | a change against no change | `areaBetween`, `lineAt`, the `swing` ink |
 | a scale up the plot | `levelScale` (decibels, a signed value), `countScale` (counts, sizes) |
-| a scale across | `linearAxis`, `hzScale`, `marksOver`, `spaced` |
-| a waveform and its played part | `waveArea`, `waveX` |
+| a scale across | `linearAxis`, `clockAxis` (minutes and hours), `hzScale`, `marksOver`, `spaced` |
+| a waveform in depth, and its played part | `waveLayers`, `wavePairs`, `waveX`, the `core` ink (`waveArea` for an outline alone) |
 | bars | `barsUp`, `barsAcross`, `barsAcrossHeight` |
 | a meter, a ladder | `meterCells`, `ladderCells`, `ladderCellY` |
 | a progress ring or bar | `ringArc`, `progressWidth` |
-| figures | `timeText`, `readoutTime`, `dbText`, `peakText`, `signedText`, `hzText`, `percentText` |
+| figures | `timeText`, `readoutTime`, `clockText` (`1:30`, `1:02:05`), `dbText`, `peakText`, `signedText`, `hzText`, `percentText` |
 | a live figure kept on the plot | `heldIn`, `levelDb` |
 | the inks | `inkDefs`, `inkDefsMarkup`, `inkId`, `inkUrl`, `nextInkPrefix`, `INK_STOPS` |
+
+## A waveform
+
+The owner, 2026-11-16: *"the waveforms need to look ultra-realistic too though not just filled in lines"*; and of a pad's wave: *"you need to enhance the pad wave's so that it looks like an actual waveform not just a round lines filled in and that's it"*. A waveform is drawn in depth, as a real one is seen (`waveLayers(highs, lows, x0, width, mid, half, { body, from, to })`):
+
+- **the band between each slice's lowest and highest sample**, a soft halo. `highs` and `lows` are the samples as an analysis answers them, −1 to 1. A dense slice straddles the centre and the two make an envelope, not the same above and below. A slow wave's slice lies on one side of the centre (an 808's tail, a sub) and the two trace the wave itself, a hair apart. `wavePairs(pairs)` splits `[low, high]` pairs into the two lists;
+- **the loudness inside the band**, a bright body lit from the centre line (the `core` ink): each slice's RMS, 0 to 1, as `body`. This is what the eye reads as the sound's weight. It never leaves the band. ⛔ The kit draws no loudness nobody measured: with no `body`, no body;
+- **a fine lit edge** along the band's top and its foot, 1 px however the plot is stretched. Where the band is a hair thick the edge IS the wave's trace, so a slow wave is never lost as a fill would lose it.
+
+`lows` left out (`null`), the wave is known by its loudest sample alone and is drawn the same both ways.
+
+The part not yet played wears the same three layers, matte, in the label's tone (`data-part="rest"`); the played part is lit over it (`from: 0, to: played`), and the playhead stands exactly where it ends. An app's own overlays (a trimmed end shaded, a loop's span) are its own rects over the layers: `plot-zone` is the class for one.
+
+```html
+<defs><!-- inkDefs(prefix, { top, foot, centre: mid }) : the core ink needs the centre line --></defs>
+<line class="plot-centre" … />
+<path class="plot-wave-peak" data-part="rest" d="…layers.peak" />
+<path class="plot-wave-body" data-part="rest" d="…layers.body" />
+<path class="plot-wave-edge" data-part="rest" d="…layers.top" />
+<path class="plot-wave-edge" data-part="rest" d="…layers.foot" />
+<!-- then the same four for waveLayers(…, { from: 0, to: played }), data-part="played",
+     the body filled from the core ink: fill="url(#<prefix>-core)" -->
+<line class="plot-playhead" … />
+```
+
+For the best picture, measure three figures for each slice when the wave is analysed: its highest sample, its lowest, and its RMS.
 
 ## A canvas
 
