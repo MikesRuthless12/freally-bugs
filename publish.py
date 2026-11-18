@@ -167,6 +167,17 @@ SITES = {
             "src/roster.html",
         ),
     },
+    # 2026-11-18 (owner, after Phases 0–3 closed at v0.4.0: "publish the docs
+    # site"; asked, "Yes, edit and publish"). Its own private repository, as
+    # Flipcopy's is; the OS's code is public, the site's repository holds only
+    # the site.
+    "os": {
+        "name": "Freally OS",
+        "repo": os.path.join(WORKSPACE, "Freally OS", "site"),
+        "branch": "main",
+        "path": "",
+        "exclude": (".gitignore", ".gitattributes"),
+    },
 }
 
 # ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
