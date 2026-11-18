@@ -1,9 +1,9 @@
 {
-  "version": "c2d29a99ce9f",
+  "version": "7002fa040b4d",
   "layers": {
     "core": "55afac61ccbe",
     "scene-file-manager": "237b52e27a15",
-    "scene-midimaster": "f54a0fe36a10",
+    "scene-midimaster": "d09c0180e775",
     "scene-oscillate": "85363fa7ec11",
     "scene-sourcerer": "c6902f85b588"
   },
@@ -18,7 +18,7 @@
     "scene-midimaster/levels.json": "e1d4c1e936fb95e435a9db45d5107c91e88ab4c2d1eb5c222163da19ba80a9e8",
     "scene-midimaster/music.json": "0241bb26401573c07d60638b9d002def8d7da1d1c460118ebbe5b73cdd248c73",
     "scene-midimaster/scene.d.ts": "bb1cde711af37f4bb7d374b9c13c22c5ea571106e511f2f7d03308a908e53f43",
-    "scene-midimaster/scene.js": "0ab5afa7f72833e7adc578f92757fd406d83c5c42dcfd80cfbe23b63d072f7b4",
+    "scene-midimaster/scene.js": "62f96f939189d4d325c21e51fadd3bd85bffbf84261c5378b4260f48ffbbfd13",
     "scene-oscillate/intro.wav": "c4d531256c44622d7c3ab93ee23299c0ff0d1c5c770373807aca45ce64ffcea7",
     "scene-oscillate/music.json": "58efa73bfd72553880add1a90716a34d832c75539fa7694c1da61bbca1d73b08",
     "scene-oscillate/scene.d.ts": "763503c92a75e6f237368c44e67345e03cb903e7dca777a3f9a2b988eaaec118",
