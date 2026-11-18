@@ -53,10 +53,13 @@ SITES = {
         "path": "",
         "exclude": (".gitignore", ".gitattributes"),
     },
+    # 2026-11-18 (owner, "yes" to publishing MIDI Master's site from its
+    # working branch): main stopped on 10-23, hundreds of commits behind the
+    # RC work, so the site comes from v1/expansions-and-mp3 until it merges.
     "midi-master": {
         "name": "Freally MIDI Master",
         "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
-        "branch": "main",
+        "branch": "v1/expansions-and-mp3",
         "path": "docs",
         # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
         # publish private docs to the docs sites").
