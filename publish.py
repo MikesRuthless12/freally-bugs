@@ -14,7 +14,8 @@ The products are private (owner, 2026-09-30); their docs sites are public
 
 ⛔ Each site is taken from what its repository has PUSHED (`git archive` of the
 ref below), never from a working tree, so nothing uncommitted is ever public.
-MIDI Master's internal runbooks stay out.
+MIDI Master's internal runbooks stay out, and so does every planning doc
+(`private()`): since 2026-11-30 they are in the repositories too.
 """
 
 import hashlib
@@ -61,6 +62,7 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
         "branch": "v1/expansions-and-mp3",
         "path": "docs",
+        "markdown": ("legal/disclaimer.md",),
         # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
         # publish private docs to the docs sites").
         "exclude": (
@@ -92,6 +94,7 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
         "branch": "merge/m11-flagship-pair",
         "path": "docs",
+        "markdown": ("legal/disclaimer.md", "legal/sil-ofl-1.1.md", "legal/vst3-sdk.md", "runbooks/crash.md"),
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
     "unloop": {
@@ -99,6 +102,7 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally Unloop"),
         "branch": "main",
         "path": "docs",
+        "markdown": ("legal/disclaimer.md",),
         "exclude": ("dataset-protocol.md",),  # internal (owner, 2026-10-12)
         # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
         # kit, all 18 languages back (2026-10-05): no pin.
@@ -138,6 +142,7 @@ SITES = {
         "branch": "main",
         "path": "docs",
         # keeps mobile/ (the companion's web app) and spec/ (the public format)
+        "markdown": ("spec/CDR-0.md",),
         "exclude": ("MANUAL-UAC-TEST.md",),
     },
     "capture": {
@@ -208,6 +213,25 @@ LANGS = [
     ("uk", "Українська"),
     ("vi", "Tiếng Việt"),
 ]
+
+
+# ⛔⛔ NO PLANNING DOC ON A SITE. Since 2026-11-30 every doc lives in its product's
+# repository (owner: every doc on GitHub, after the folder that kept them only on
+# one PC was lost on 2026-11-26), and many sit in the docs/ a site is built from.
+# None reaches a site (owner, 2026-10-12: "you must never publish private docs to
+# the docs sites"), whatever git carries: a site publishes no Markdown but what
+# its own "markdown" names (its legal pages, a public spec), and none of these.
+PRIVATE_SHAPES = re.compile(
+    r"(^|/)(vision\.json|[^/]*\.records-\d{4}-\d{2}-\d{2}[^/]*|[^/]*\.bak)$|(^|/)(private|research|\.claude|\.agents)/",
+    re.I,
+)
+
+
+def private(name, spec):
+    """True when `name`, a path inside a site, is a planning doc that site must not publish."""
+    if name.lower().endswith(".md") and name not in spec.get("markdown", ()):
+        return True
+    return bool(PRIVATE_SHAPES.search(name))
 
 
 def git(*args, cwd=None, binary=False):
@@ -289,7 +313,7 @@ def site(product, spec):
         if not member.isfile():
             continue
         name = member.name[len(prefix):] if member.name.startswith(prefix) else member.name
-        if name in spec["exclude"]:
+        if name in spec["exclude"] or private(name, spec):
             continue
         files[name] = archive.extractfile(member).read()
     if "index.html" not in files:
