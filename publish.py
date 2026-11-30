@@ -18,6 +18,7 @@ MIDI Master's internal runbooks stay out, and so does every planning doc
 (`private()`): since 2026-11-30 they are in the repositories too.
 """
 
+import fnmatch
 import hashlib
 import io
 import json
@@ -62,7 +63,7 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
         "branch": "v1/expansions-and-mp3",
         "path": "docs",
-        "markdown": ("legal/disclaimer.md",),
+        "markdown": ("legal/*.md",),
         # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
         # publish private docs to the docs sites").
         "exclude": (
@@ -94,7 +95,8 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
         "branch": "merge/m11-flagship-pair",
         "path": "docs",
-        "markdown": ("legal/disclaimer.md", "legal/sil-ofl-1.1.md", "legal/vst3-sdk.md", "runbooks/crash.md"),
+        # what its check-docs-site.mjs publishes on purpose: the licence proofs, the crash page
+        "markdown": ("legal/*.md", "runbooks/crash.md"),
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
     },
     "unloop": {
@@ -102,7 +104,7 @@ SITES = {
         "repo": os.path.join(WORKSPACE, "Freally Unloop"),
         "branch": "main",
         "path": "docs",
-        "markdown": ("legal/disclaimer.md",),
+        "markdown": ("legal/*.md",),
         "exclude": ("dataset-protocol.md",),  # internal (owner, 2026-10-12)
         # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
         # kit, all 18 languages back (2026-10-05): no pin.
@@ -142,7 +144,7 @@ SITES = {
         "branch": "main",
         "path": "docs",
         # keeps mobile/ (the companion's web app) and spec/ (the public format)
-        "markdown": ("spec/CDR-0.md",),
+        "markdown": ("spec/*.md",),
         "exclude": ("MANUAL-UAC-TEST.md",),
     },
     "capture": {
@@ -229,7 +231,7 @@ PRIVATE_SHAPES = re.compile(
 
 def private(name, spec):
     """True when `name`, a path inside a site, is a planning doc that site must not publish."""
-    if name.lower().endswith(".md") and name not in spec.get("markdown", ()):
+    if name.lower().endswith(".md") and not any(fnmatch.fnmatchcase(name, p) for p in spec.get("markdown", ())):
         return True
     return bool(PRIVATE_SHAPES.search(name))
 
