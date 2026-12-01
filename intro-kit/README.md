@@ -1,5 +1,11 @@
 # The Freally intro kit
 
+> ⛔⛔ **2026-11-30: every intro is the app's icon alone, still and silent, until it is remade** (the owner: *"i just want the icon for the intro of the app, and i want it the same size as the intro picture/blender render is even now, just remove everything accept for the image"*; *"i need to remove those from my apps completely"*). The four scenes (File Manager's, MIDI Master's, Oscillate's, Sourcerer's) were removed, with their sounds and the tools that made them. Their beats were made from purchased sample packs, and their melodies were taken from purchased loops. A sample pack's licence allows its sounds inside the buyer's own music, never shipped inside software, a public repository or a GPL app.
+>
+> What is left: the engine (`kit/core/`), the gate, the sync, and two tools. `mix-stems.mjs` now plays only the project's own one-shots, and `render-with-oscillate.mjs` renders through Oscillate's own instruments.
+>
+> A new intro is built from the project's own sounds only (the global rule *No purchased sample, ever*). Each app shows its icon at the size its scene drew it: 84 % of the 560 px window, so 470 px.
+
 Every Freally app opens with its own intro, a Freally staple. The owner, 2026-11-17: *"i want all my apps to have the same type of intro to start the app as Oscillate does … it will be a "Freally" staple"*; *"all my apps need to have a "REALLY GOOD" intro … with their own types of stuff … something visual and something that will be remembered by "EVERY END USER""*; *"i want them all to play their own trap beat though, that is a standard"*. His words in full, and the measurements behind Oscillate's scene, are in `DESIGN.md`.
 
 ## The staple (the same in every app)
