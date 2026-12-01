@@ -38,9 +38,13 @@ for (const site of targets) {
     continue;
   }
   const dest = join(site, 'kit');
-  rmSync(dest, { recursive: true, force: true });
+  // ⛔ The old kit's files go, so a file the kit dropped does not linger; a
+  // `.recovered-partial` leftover of the 2026-11-26 recovery is the owner's and
+  // is never removed (the no-delete rule), and the kit never carries one.
+  const LEFTOVER = (path) => path.endsWith('.recovered-partial');
+  if (existsSync(dest)) for (const file of walk(dest)) if (!LEFTOVER(file)) rmSync(file, { force: true });
   let count = 0;
-  for (const file of walk(KIT)) {
+  for (const file of walk(KIT).filter((path) => !LEFTOVER(path))) {
     const to = join(dest, relative(KIT, file));
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(file, to);
