@@ -93,7 +93,10 @@ SITES = {
     "wavelyne": {
         "name": "Freally Wavelyne",
         "repo": os.path.join(WORKSPACE, "Freally Wavelyne"),
-        "branch": "merge/m11-flagship-pair",
+        # 2026-12-01 (owner: "update Wavelyne's new name everywhere including the
+        # freallyproducts.com site and it's docs site"): the renamed repository's
+        # newest integrated branch, whose site is current in 18 languages.
+        "branch": "recovered/integrate-m12-14",
         "path": "docs",
         # what its check-docs-site.mjs publishes on purpose: the licence proofs, the crash page
         "markdown": ("legal/*.md", "runbooks/crash.md"),
