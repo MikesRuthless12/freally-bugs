@@ -70,7 +70,7 @@ def triage(tmp_path):
     log = tmp_path / "CHANGELOG.md"
     log.write_text("# Changelog\n\n## [0.3.0] — 2026-10-01\n", encoding="utf-8")
     server = FakeServer()
-    t = Triage(str(tmp_path / "triage.db"), server, changelogs={p: str(log) for p in ("flipcopy", "midi-master", "oscillate", "unloop")})
+    t = Triage(str(tmp_path / "triage.db"), server, changelogs={p: str(log) for p in ("flipcopy", "midi-master", "wavelyne", "unloop")})
     return t, server, log
 
 
@@ -118,7 +118,7 @@ def test_the_server_is_only_touched_after_the_report_is_kept_here(triage, tmp_pa
 
     t.server = Failing()
     with pytest.raises(OSError):
-        t.triage("oscillate", REPORT, "spam")
+        t.triage("wavelyne", REPORT, "spam")
     # ⚠ Kept here even though the server could not be reached: nothing is lost,
     # and the next triage of the same report will delete it.
     assert json.loads(json.dumps(t.done()))[0]["status"] == "spam"

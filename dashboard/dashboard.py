@@ -37,7 +37,7 @@ PORT = 8765
 PRODUCTS = {
     "flipcopy": ("Freally Flipcopy", os.path.join(WORKSPACE, "Freally Flipcopy", "CHANGELOG.md")),
     "midi-master": ("Freally MIDI Master", os.path.join(WORKSPACE, "Freally MIDI Master", "CHANGELOG.md")),
-    "oscillate": ("Freally Oscillate", os.path.join(WORKSPACE, "Freally Oscillate", "CHANGELOG.md")),
+    "wavelyne": ("Freally Wavelyne", os.path.join(WORKSPACE, "Freally Wavelyne", "CHANGELOG.md")),
     "unloop": ("Freally Unloop", os.path.join(WORKSPACE, "Freally Unloop", "CHANGELOG.md")),
     "sourcerer": ("Freally Sourcerer", os.path.join(WORKSPACE, "Freally Sourcerer", "docs", "CHANGELOG.md")),
     "teleprompt": ("Freally Teleprompt", os.path.join(WORKSPACE, "Freally Teleprompt", "CHANGELOG.md")),

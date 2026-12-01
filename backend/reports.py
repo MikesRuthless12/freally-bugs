@@ -38,7 +38,7 @@ import emailcheck
 PRODUCTS = (
     "flipcopy",
     "midi-master",
-    "oscillate",
+    "wavelyne",
     "unloop",
     "sourcerer",
     "teleprompt",

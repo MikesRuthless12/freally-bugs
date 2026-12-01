@@ -51,7 +51,7 @@ It was made in Freally Flipcopy first. Every other app copies it as it is, from 
 
 ## Adopting it in an app
 
-1. `node "Freally Bugs/cursor-kit/sync-kit.mjs" "<web UI root>"`. The web UI's root is the folder holding its `src/` and `scripts/`: the repo for Flipcopy, Takelight, Handscore, MIDI Master, Oscillate and Unloop; `ui/` for Capture and Teleprompt; `apps/freally-ui/` for File Manager and Sourcerer. This writes `src/cursor-kit/` and `scripts/check-cursor-kit.mjs`.
+1. `node "Freally Bugs/cursor-kit/sync-kit.mjs" "<web UI root>"`. The web UI's root is the folder holding its `src/` and `scripts/`: the repo for Flipcopy, Takelight, Handscore, MIDI Master, Wavelyne and Unloop; `ui/` for Capture and Teleprompt; `apps/freally-ui/` for File Manager and Sourcerer. This writes `src/cursor-kit/` and `scripts/check-cursor-kit.mjs`.
 2. Mount it once, at the entry, outside anything scaled. The overlay is `position: fixed` on `<body>`, so never scale `<html>` or `<body>`:
 
    ```ts

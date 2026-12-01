@@ -16,7 +16,7 @@ from email.message import EmailMessage
 PRODUCT_NAMES = {
     "flipcopy": "Freally Flipcopy",
     "midi-master": "Freally MIDI Master",
-    "oscillate": "Freally Oscillate",
+    "wavelyne": "Freally Wavelyne",
     "unloop": "Freally Unloop",
 }
 
