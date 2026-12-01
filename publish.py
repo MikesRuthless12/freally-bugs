@@ -183,7 +183,7 @@ SITES = {
     # the site.
     "os": {
         "name": "Freally OS",
-        "repo": os.path.join(WORKSPACE, "Freally OS", "site"),
+        "repo": os.path.join(WORKSPACE, "Freally OS Site")  # its own clone since the 2026-11-26 recovery; Freally OS/site is now an ignored leftover,
         "branch": "main",
         "path": "",
         "exclude": (".gitignore", ".gitattributes"),
