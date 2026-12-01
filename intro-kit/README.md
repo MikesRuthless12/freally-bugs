@@ -30,7 +30,7 @@ Every Freally app opens with its own intro, a Freally staple. The owner, 2026-11
 
 1. **Measure the icon:** where each part you will move is, in the icon's own pixels.
 2. **Compose the beat:** `tools/compose-<app>.mjs` writes `kit/scene-<app>/music.json`. Use the shape of `compose-wavelyne.mjs` (every part sampled) and `finalBeat` and `endBeat`; a part not sampled names a library `factory.*` id (Wavelyne's `scripts/presets/wavetable/manifest.json`).
-3. **The sampled voices** (the owner, 2026-11-17: a Metro Boomin-type beat on his own 808, the drums from his kit, a real violin one-shot, a melody loop; *"do that for all my beats for my app's intros"*). A track with `sample` is played from a file by `mix-stems.mjs`, never rendered:
+3. **The sampled voices** (the owner, 2026-11-17: a dark trap beat in the style of a producer on his own 808, the drums from his kit, a real violin one-shot, a melody loop; *"do that for all my beats for my app's intros"*). A track with `sample` is played from a file by `mix-stems.mjs`, never rendered:
    - `"sample": "<role>"`: a role of the **local** samples file (`FREALLY_INTRO_SAMPLES`, else `%LOCALAPPDATA%\Freally\intro-samples\samples.json`): `{ "<role>": { "path": "…", "root": <MIDI pitch it sounds> } }`, `root` only for a tuned voice (an 808, a violin note); a drum plays as it is;
    - `"play": "loop"` (and `fromBeat`): a loop of the song's tempo, played through the phrase; its `notes` drive the picture only;
    - otherwise each note plays the file, tuned to its pitch, its gain from its velocity; `release` (ms) ends a held voice at the note's end; `mono: true` lets a note cut the last; a note with `"glide": true` slides from the last note's pitch over `glideMs`.
