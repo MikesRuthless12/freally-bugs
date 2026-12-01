@@ -111,7 +111,8 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "markdown": ("legal/*.md",),
-        "exclude": ("dataset-protocol.md",),  # internal (owner, 2026-10-12)
+        # ⛔ media/*: its videos show a real name typed into the search (owner, 2026-12-01).
+        "exclude": ("dataset-protocol.md", "media/*"),  # internal (owner, 2026-10-12)
         # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
         # kit, all 18 languages back (2026-10-05): no pin.
     },
