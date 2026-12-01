@@ -5,7 +5,7 @@
  * the kit.
  *
  *   node "Freally Bugs/intro-kit/demo/serve.mjs" [port]
- *   then open http://127.0.0.1:<port>/Freally%20Bugs/intro-kit/demo/oscillate.html
+ *   then open http://127.0.0.1:<port>/Freally%20Bugs/intro-kit/demo/
  *
  * `serveFleet(port)` answers the server for the shooter.
  */
@@ -48,5 +48,5 @@ export function serveFleet(port = 0) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const server = await serveFleet(Number(process.argv[2] ?? 8137));
   const { port } = server.address();
-  console.log(`http://127.0.0.1:${port}/Freally%20Bugs/intro-kit/demo/oscillate.html`);
+  console.log(`http://127.0.0.1:${port}/Freally%20Bugs/intro-kit/demo/`);
 }

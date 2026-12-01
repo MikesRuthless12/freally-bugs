@@ -1,31 +1,10 @@
 {
-  "version": "1bb19723d18c",
+  "version": "bd4a1b15b7b2",
   "layers": {
-    "core": "55afac61ccbe",
-    "scene-file-manager": "237b52e27a15",
-    "scene-midimaster": "d09c0180e775",
-    "scene-oscillate": "39c49a13189e",
-    "scene-sourcerer": "c6902f85b588"
+    "core": "55afac61ccbe"
   },
   "files": {
     "core/intro.d.ts": "111e9162452ff2be89826d2a8a6d453cf3dec6800f25ad28e4dcf5d3a36bd099",
-    "core/intro.js": "c669bbda3c5ad18ad2ee6b2b62bf82b1790643031c3d7a615b9d9280f194ad76",
-    "scene-file-manager/intro.wav": "9b1d3aa5d677e76cfdfb086a5ccb64bf76289bd84e010ba827a18b4d5bb088b2",
-    "scene-file-manager/music.json": "2f87516caefcd07cbbb681b8d6098ffd8e27eb87ebe7293e2cdaedf276035461",
-    "scene-file-manager/scene.d.ts": "9c4fd97d7a4265f5382303ba7cbb324a65d31ba340cec59088109eb05d53bac3",
-    "scene-file-manager/scene.js": "2c2cb0b09123736cf08265d228e6f0e496dc2e9efb2ceb8736f784af6cf0703a",
-    "scene-midimaster/intro.wav": "8fbc8c07ad1fc9824d45305a476b0f547ecd040445a1752eb679bfe83e4b9cfa",
-    "scene-midimaster/levels.json": "e1d4c1e936fb95e435a9db45d5107c91e88ab4c2d1eb5c222163da19ba80a9e8",
-    "scene-midimaster/music.json": "0241bb26401573c07d60638b9d002def8d7da1d1c460118ebbe5b73cdd248c73",
-    "scene-midimaster/scene.d.ts": "bb1cde711af37f4bb7d374b9c13c22c5ea571106e511f2f7d03308a908e53f43",
-    "scene-midimaster/scene.js": "62f96f939189d4d325c21e51fadd3bd85bffbf84261c5378b4260f48ffbbfd13",
-    "scene-oscillate/intro.wav": "c4d531256c44622d7c3ab93ee23299c0ff0d1c5c770373807aca45ce64ffcea7",
-    "scene-oscillate/music.json": "58efa73bfd72553880add1a90716a34d832c75539fa7694c1da61bbca1d73b08",
-    "scene-oscillate/scene.d.ts": "e3b12cc427e363f18927cbb3e1d212aae4c01ddd179cf991c999cb0c937ca639",
-    "scene-oscillate/scene.js": "0a4c7d6126f3cacffea159b6e219cf0287e696ce3ca42681f6e12e20efa00603",
-    "scene-sourcerer/intro.wav": "a0eeab8f63979565f8b983117fdaf28149047e8eb2ea92d0b248a64406a55dd5",
-    "scene-sourcerer/music.json": "6e796bd17d31245ce22480d243f224b74cb51a93316e1e86fbfe9309065ed208",
-    "scene-sourcerer/scene.d.ts": "ab72673b5ab571a54f8f7ae998fcc682ce7b61d595574405fcc4cd13b5efdc28",
-    "scene-sourcerer/scene.js": "42f4a281b0264fdf3be0f37e44a9fa72c5875189bed74ab9ab69fde81d3e8af3"
+    "core/intro.js": "c669bbda3c5ad18ad2ee6b2b62bf82b1790643031c3d7a615b9d9280f194ad76"
   }
 }

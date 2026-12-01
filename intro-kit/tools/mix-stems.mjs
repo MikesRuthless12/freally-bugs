@@ -88,9 +88,10 @@ function writeWav(file, rate, left, right) {
 }
 
 /**
- * ⛔⛔ THE SAMPLED VOICES (the owner, 2026-11-17: a Metro Boomin-type beat on his own 808, the
- * hats and snare from his drum kit, a real violin one-shot, a melody loop; "do that for all my
- * beats for my app's intros"). A track with `sample` is played from a file, never rendered:
+ * ⛔⛔ THE SAMPLED VOICES. ⛔ Since 2026-11-30 a voice may only be the project's OWN sound: a
+ * one-shot synthesized in code, or one of the fleet's own instruments or synthesized kits. Never a
+ * purchased or downloaded sample or loop (the owner removed every one; the global rule *No
+ * purchased sample, ever*). A track with `sample` is played from a file, never rendered:
  *
  *   - `sample`: a role in the samples file (its `path`; `root`, the MIDI pitch it sounds, for a
  *     tuned voice; none for a drum, played as it is);
@@ -101,8 +102,7 @@ function writeWav(file, rate, left, right) {
  *     end (none: a one-shot plays out); `mono` lets a new note cut the last; a note with `glide`
  *     slides from the last note's pitch over `glideMs` (default 110) without starting again.
  *
- * ⛔ The samples file is LOCAL and never committed: the paths are the owner's library, and one
- * collection's maker is a name that never goes into a repo. `FREALLY_INTRO_SAMPLES`, else
+ * The samples file is LOCAL: it names the project's own one-shots. `FREALLY_INTRO_SAMPLES`, else
  * `%LOCALAPPDATA%/Freally/intro-samples/samples.json`.
  */
 function samplesFile() {
