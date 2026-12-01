@@ -67,6 +67,9 @@ SITES = {
         # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
         # publish private docs to the docs sites").
         "exclude": (
+            # ⛔ The demo videos show a real name in the interface (owner, 2026-12-01:
+            # no real or stage name anywhere); held back until filmed again or deleted.
+            "demos/*",
             "runbooks/release.md",
             "runbooks/macos-typecheck.md",
             "runbooks/crash.md",
