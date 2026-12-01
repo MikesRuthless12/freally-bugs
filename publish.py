@@ -167,6 +167,9 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": (
+            # ⛔ The feature videos show a real name in the interface (owner, 2026-12-01:
+            # no real or stage name anywhere); held back until filmed again or deleted.
+            "media/*",
             "chain-protocol.md",
             "credits.md",
             "legal/disclaimer.md",
@@ -318,7 +321,7 @@ def site(product, spec):
         if not member.isfile():
             continue
         name = member.name[len(prefix):] if member.name.startswith(prefix) else member.name
-        if name in spec["exclude"] or private(name, spec):
+        if any(fnmatch.fnmatchcase(name, p) for p in spec["exclude"]) or private(name, spec):
             continue
         files[name] = archive.extractfile(member).read()
     if "index.html" not in files:
