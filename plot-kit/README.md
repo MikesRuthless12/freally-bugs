@@ -2,7 +2,7 @@
 
 The pen every Freally app draws its data with: a curve, an envelope, a waveform, a spectrum, a meter, a graph, a usage or progress chart.
 
-The owner, 2026-11-16, on Freally Oscillate's plugin display: *"can you ensure that all my apps (including Freally MIDI Master) have this look and feel, this is PHENOMENAL!"*; *"can you have my whole app look that good … and all my lines that crisp and clean for my entire UI?"*. The pictures he approved are `Desktop\Freally Oscillate - look samples\display-AFTER-*.png`. This kit is that pen, cut out of Oscillate so no app rebuilds it.
+The owner, 2026-11-16, on Freally Wavelyne's plugin display: *"can you ensure that all my apps (including Freally MIDI Master) have this look and feel, this is PHENOMENAL!"*; *"can you have my whole app look that good … and all my lines that crisp and clean for my entire UI?"*. The pictures he approved are `Desktop\Freally Wavelyne - look samples\display-AFTER-*.png`. This kit is that pen, cut out of Wavelyne so no app rebuilds it.
 
 ## What the pen is
 

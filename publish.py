@@ -79,8 +79,8 @@ SITES = {
         # The WIP "English only" site of 2026-10-02 was finished on top
         # (2026-10-05, the site kit): main is whole again, so no pin.
     },
-    # 2026-10-30 (owner: "update the docs site with Oscillate's new changelog";
-    # "update this on the Home site for Oscillate"): off the shelved
+    # 2026-10-30 (owner: "update the docs site with Wavelyne's new changelog";
+    # "update this on the Home site for Wavelyne"): off the shelved
     # rc/1.0.0 and onto the merge's newest pushed branch: Phase M5's
     # (lessons), whose first commit marks v0.6.0 and v0.6.5 done (owner,
     # 2026-11-04), and whose close (Phases M5 and M6, one closeout) was the
@@ -90,9 +90,9 @@ SITES = {
     # closed as the rung v0.17.0 (e67a7e84): the changelog through 0.17.0 and
     # the ladder to v0.24.0, in 18 languages. Each later rung moves this to
     # its own branch.
-    "oscillate": {
-        "name": "Freally Oscillate",
-        "repo": os.path.join(WORKSPACE, "Freally Oscillate"),
+    "wavelyne": {
+        "name": "Freally Wavelyne",
+        "repo": os.path.join(WORKSPACE, "Freally Wavelyne"),
         "branch": "merge/m11-flagship-pair",
         "path": "docs",
         # what its check-docs-site.mjs publishes on purpose: the licence proofs, the crash page

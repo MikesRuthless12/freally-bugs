@@ -26,7 +26,7 @@ docs/i18n/manual/<code>.json   (only with <kit-manual src>) the manual's blocks
 
 `node docs/kit/build.mjs` writes `index.html`, `features.html`, `documentation.html`, `changelog.html` (and `roster.html`), `i18n/en.json`, `i18n/<code>.js`, `search-index.js`. `--check` writes nothing and fails on drift, a missing translation, a broken link, an inline script or a third-party URL.
 
-`site.json` fields: `product` (slug: `midi-master|flipcopy|oscillate|unloop|sourcerer|teleprompt|file-manager|capture`), `name`, `icon` (a square PNG in docs/, ideally the same green icon the site already uses at 96px+), `pages` (any of `index, features, documentation, roster, changelog`), `changelog` (path to the Markdown, relative to docs/), `ladder`, `chips` (strings; `@key|English` for a translatable one), `strings` (`site.tagline`, `site.description`, `footer.licence`, `footer.yours` — English), optional `version` (when there is no ladder), `scripts` (`{"roster": ["roster.js"]}` — a site-specific script for a special page only).
+`site.json` fields: `product` (slug: `midi-master|flipcopy|wavelyne|unloop|sourcerer|teleprompt|file-manager|capture`), `name`, `icon` (a square PNG in docs/, ideally the same green icon the site already uses at 96px+), `pages` (any of `index, features, documentation, roster, changelog`), `changelog` (path to the Markdown, relative to docs/), `ladder`, `chips` (strings; `@key|English` for a translatable one), `strings` (`site.tagline`, `site.description`, `footer.licence`, `footer.yours` — English), optional `version` (when there is no ladder), `scripts` (`{"roster": ["roster.js"]}` — a site-specific script for a special page only).
 
 ## Components (all in Flipcopy's port)
 

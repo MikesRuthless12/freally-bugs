@@ -1,30 +1,30 @@
 #!/usr/bin/env node
 /**
- * Renders an intro's music through the owner's library instruments (Freally Oscillate's engine):
- * one MIDI track per part of a `music.json`, on a scratch profile of Oscillate's release app,
- * then Oscillate's companion export writes one WAV stem per track. Mix them with
- * `mix-stems.mjs`. ⚠ It opens one Oscillate window (driven over CDP): a screen turn, said to the
+ * Renders an intro's music through the owner's library instruments (Freally Wavelyne's engine):
+ * one MIDI track per part of a `music.json`, on a scratch profile of Wavelyne's release app,
+ * then Wavelyne's companion export writes one WAV stem per track. Mix them with
+ * `mix-stems.mjs`. ⚠ It opens one Wavelyne window (driven over CDP): a screen turn, said to the
  * other sessions first. Not part of the kit.
  *
- *   node "Freally Bugs/intro-kit/tools/render-with-oscillate.mjs" <music.json> <out dir> [<Oscillate checkout>]
+ *   node "Freally Bugs/intro-kit/tools/render-with-wavelyne.mjs" <music.json> <out dir> [<Wavelyne checkout>]
  *
- * The Oscillate checkout defaults to its integration worktree; its `target/release` must hold a
+ * The Wavelyne checkout defaults to its integration worktree; its `target/release` must hold a
  * release build.
  */
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const OSCILLATE = resolve(
-  process.argv[4] ?? 'C:/Users/miken/Desktop/Havoc Software/Freally Oscillate/.claude/worktrees/integration',
+const WAVELYNE = resolve(
+  process.argv[4] ?? 'C:/Users/miken/Desktop/Havoc Software/Freally Wavelyne/.claude/worktrees/integration',
 );
-const from = (path) => import(pathToFileURL(join(OSCILLATE, path)).href);
+const from = (path) => import(pathToFileURL(join(WAVELYNE, path)).href);
 const { pageOf } = await from('scripts/perf-app.mjs');
 const { muteApp } = await from('scripts/lib/mute-app.mjs');
 const { addTrack } = await from('scripts/lib/probe-rack.mjs');
 const { firstRun, freshProfile, invoke, poll, shows } = await from('scripts/lib/probe-window.mjs');
-const { driveShippedApp, oscillateIsRunning, shippedExe } = await from('scripts/lib/shipped-app.mjs');
-process.chdir(OSCILLATE);
+const { driveShippedApp, wavelyneIsRunning, shippedExe } = await from('scripts/lib/shipped-app.mjs');
+process.chdir(WAVELYNE);
 
 const MUSIC = JSON.parse(readFileSync(resolve(process.argv[2]), 'utf8'));
 // ⛔ A sampled part (`sample`) is played from its file by mix-stems.mjs, never rendered here.
@@ -39,7 +39,7 @@ const PROFILE = join(WORK, 'profile');
 const PORT = 9402;
 const EXE = shippedExe();
 const PPQ = 960;
-if (oscillateIsRunning()) throw new Error('an Oscillate is open');
+if (wavelyneIsRunning()) throw new Error('an Wavelyne is open');
 freshProfile(PROFILE, join(WORK, '.perf-app-profile'), 'render-intro-music.mjs');
 freshProfile(OUT, join(OUT, '.render-intro-music'), 'render-intro-music.mjs');
 process.env.HANDSCORE_DATA_DIR = join(PROFILE, 'Handscore');

@@ -98,7 +98,7 @@ test('⛔ no HTML is read: an address in angle brackets is text', () => {
 test('⛔ every fleet agreement on this machine reads whole: no star left over, no heading lost', () => {
   const found = [];
   for (const app of [
-    'Freally Oscillate',
+    'Freally Wavelyne',
     'Freally File Manager',
     'Freally Flipcopy',
     'Freally Handscore',
@@ -138,8 +138,8 @@ test('⛔ the end: nothing to scroll counts, near the foot counts, the middle do
 
 test('fill puts the values in, and leaves a name it was not given', () => {
   assert.equal(
-    fill(EULA_WORDS.intro, { app: 'Freally Oscillate' }),
-    'Please review the agreement below. You must accept it before using Freally Oscillate.',
+    fill(EULA_WORDS.intro, { app: 'Freally Wavelyne' }),
+    'Please review the agreement below. You must accept it before using Freally Wavelyne.',
   );
   assert.equal(fill('{a} {b}', { a: 1 }), '1 {b}');
 });

@@ -1,9 +1,9 @@
-/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core b1935af5beed) by its sync-kit.mjs — never edit. */
+/* ⛔ GENERATED from Freally Bugs/plot-kit/kit/core/plot.js (core 1973a78afc7e) by its sync-kit.mjs — never edit. */
 (function () {
   'use strict';
 
 /**
- * ⛔⛔ THE FREALLY PLOT KIT — ITS CORE (the owner, 2026-11-16, on Freally Oscillate's plugin
+ * ⛔⛔ THE FREALLY PLOT KIT — ITS CORE (the owner, 2026-11-16, on Freally Wavelyne's plugin
  * display: "can you ensure that all my apps … have this look and feel, this is PHENOMENAL!").
  *
  * One pen for every drawing an app makes from data: a curve, an envelope, a waveform, a spectrum,

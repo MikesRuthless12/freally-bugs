@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Mixes an intro's stems (rendered by the app's own engine: Oscillate's companion export writes
+ * Mixes an intro's stems (rendered by the app's own engine: Wavelyne's companion export writes
  * one WAV per track) into the scene's sound, by its `music.json`: each part at its `gainDb`, the
  * phrase after `leadInMs`, the last crash reversed into a swell that rises into the first chord,
  * a fade at the end as long as the window's, the peaks held at `mix.peakDb` by a soft limiter.
