@@ -29,17 +29,33 @@ const TYPES = {
 
 export function serveFleet(port = 0) {
   const server = createServer((request, response) => {
+    // ⛔ Only this machine's own names for it (Gemini's review, S-4): a page elsewhere could
+    // rebind its own domain to 127.0.0.1 and read the whole folder through this server.
+    const { port: own } = server.address();
+    const host = (request.headers.host ?? '').toLowerCase();
+    if (host !== `127.0.0.1:${own}` && host !== `localhost:${own}`) {
+      response.writeHead(403).end();
+      return;
+    }
     const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
     if (path === '/favicon.ico') {
       response.writeHead(204).end();
       return;
     }
     const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT + sep) || !existsSync(file) || !statSync(file).isFile()) {
+    // never a dot-folder or dot-file (`.git`, `.env`), and only what a demo loads
+    const hidden = file.slice(ROOT.length).split(sep).some((part) => part.startsWith('.'));
+    if (
+      hidden ||
+      !TYPES[extname(file)] ||
+      !file.startsWith(ROOT + sep) ||
+      !existsSync(file) ||
+      !statSync(file).isFile()
+    ) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    response.writeHead(200, { 'content-type': TYPES[extname(file)] });
     createReadStream(file).pipe(response);
   });
   return new Promise((done) => server.listen(port, '127.0.0.1', () => done(server)));
