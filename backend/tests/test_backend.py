@@ -72,6 +72,15 @@ def client(tmp_path, sent):
 ADMIN = {"Authorization": "Bearer owner-token"}
 
 
+def test_an_oversized_request_is_refused_before_it_is_read(client):
+    """S-1 (Gemini, 2026-12-01): the body's size is capped before Flask reads
+    and parses it; a report is at most 8 KiB of payload, so a multi-hundred-MB
+    body used to be buffered and JSON-parsed first."""
+    big = b'{"x": "' + b"a" * (2 * 1024 * 1024) + b'"}'
+    r = client.post("/api/report", data=big, content_type="application/json")
+    assert r.status_code == 413
+
+
 def test_a_signed_report_is_stored_and_listed(client, sent):
     r = client.post("/api/report", json=body(what="it froze", email=" me@example.com "))
     assert r.status_code == 201
