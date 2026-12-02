@@ -35,6 +35,9 @@ def load_config(path=None):
 
 def create_app(config, send=notify.send_pending):
     app = Flask(__name__)
+    # A report's payload is at most 8 KiB (reports.MAX_PAYLOAD); anything
+    # far bigger is refused with 413 before Flask buffers and parses it.
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     store = reports.Store(config["data_dir"])
     keys = {
         product: {kid: bytes.fromhex(secret) for kid, secret in kids.items()}
