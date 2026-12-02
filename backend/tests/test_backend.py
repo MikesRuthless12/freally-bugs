@@ -271,3 +271,35 @@ def test_no_password_means_no_mail(tmp_path):
     store = reports.Store(str(tmp_path))
     store.add(reports.check(body(), {"flipcopy": {"k1": KEY}}))
     assert notify.send_pending(store, {"notify_to": "owner@example.com"}) == 0
+
+
+def test_every_product_the_server_takes_is_mailed(tmp_path):
+    """B-1 (Gemini, 2026-12-01): six of the ten products' reports were stored
+    but never mailed: the notifier walked its own four-name list."""
+    assert set(notify.PRODUCT_NAMES) == set(reports.PRODUCTS)
+    store = reports.Store(str(tmp_path))
+    store.add(reports.check(body(payload(product="takelight")), {"takelight": {"k1": KEY}}))
+    config = {"gmail_app_password": "x" * 16, "notify_to": "owner@example.com"}
+    smtp = FakeSmtp()
+    assert notify.send_pending(store, config, connect=lambda: smtp) == 1
+    assert "Freally Takelight" in smtp.messages[0]["Subject"]
+
+
+def test_a_line_break_in_a_report_reaches_no_header(tmp_path):
+    """B-2 (Gemini, 2026-12-01): a line break in the version, error type or
+    message went into the Subject, EmailMessage refused it with a
+    ValueError nothing caught, and every later report and admin listing
+    failed with it."""
+    store = reports.Store(str(tmp_path))
+    store.add(
+        reports.check(
+            body(payload(type="Panic\r\nBcc: someone@example.com", version="1.0\n2")),
+            {"flipcopy": {"k1": KEY}},
+        )
+    )
+    config = {"gmail_app_password": "x" * 16, "notify_to": "owner@example.com"}
+    smtp = FakeSmtp()
+    assert notify.send_pending(store, config, connect=lambda: smtp) == 1
+    subject = smtp.messages[0]["Subject"]
+    assert "\n" not in subject and "\r" not in subject
+    assert smtp.messages[0]["Bcc"] is None

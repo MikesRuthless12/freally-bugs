@@ -13,12 +13,28 @@ tries again.
 import smtplib
 from email.message import EmailMessage
 
+# Every product the server takes (reports.PRODUCTS; a test holds the two
+# together). Four of ten were here, so six products' reports were stored and
+# never mailed (Gemini's review, B-1).
 PRODUCT_NAMES = {
     "flipcopy": "Freally Flipcopy",
     "midi-master": "Freally MIDI Master",
     "wavelyne": "Freally Wavelyne",
     "unloop": "Freally Unloop",
+    "sourcerer": "Freally Sourcerer",
+    "teleprompt": "Freally Teleprompt",
+    "file-manager": "Freally File Manager",
+    "capture": "Freally Capture",
+    "handscore": "Freally Handscore",
+    "takelight": "Freally Takelight",
 }
+
+
+def one_line(value):
+    """A report's text as one header line: a line break in a header made
+    EmailMessage raise, uncaught, and every later report and admin listing
+    failed with it (Gemini's review, B-2)."""
+    return " ".join(str(value).split())
 
 
 def message(product, report, sender, to):
@@ -28,9 +44,9 @@ def message(product, report, sender, to):
     mail = EmailMessage()
     mail["From"] = sender
     mail["To"] = to
-    mail["Subject"] = (
+    mail["Subject"] = one_line(
         f"[{name} {app.get('version', '?')}] {app.get('kind', '?')}: "
-        f"{(app.get('type') or app.get('message') or '').strip()[:80]}"
+        f"{one_line(app.get('type') or app.get('message') or '')[:80]}"
     )
     lines = [
         f"{name} — report #{report['id']}",
