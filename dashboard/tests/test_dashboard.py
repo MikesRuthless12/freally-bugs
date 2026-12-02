@@ -142,3 +142,21 @@ def test_a_fixed_report_starts_a_changelog_for_a_product_that_has_none(tmp_path)
     assert text.startswith("# Changelog")
     assert "## [Unreleased]" in text and "### Fixed" in text
     assert "- Copying an empty folder no longer fails." in text
+
+
+HERE = os.path.join(os.path.dirname(__file__), "..")
+
+
+def test_the_contact_link_cannot_carry_mail_headers():
+    """S-3 (Gemini, 2026-12-01): an address may hold ?, & and =, so an unencoded
+    mailto: let a reporter add recipients, a subject or a body."""
+    ui = open(os.path.join(HERE, "ui.html"), encoding="utf-8").read()
+    assert "'mailto:' + encodeURIComponent(report.email)" in ui
+    assert "'mailto:' + report.email" not in ui
+
+
+def test_no_dashboard_page_sends_its_address_onward():
+    """S-7 (Gemini, 2026-12-01): the page's address carries the run's key, so
+    no response lets a browser pass it on as a Referer."""
+    src = open(os.path.join(HERE, "dashboard.py"), encoding="utf-8").read()
+    assert 'self.send_header("Referrer-Policy", "no-referrer")' in src

@@ -96,7 +96,7 @@
         return el('div', {},
           report.what ? el('div', { class: 'quote' }, 'What happened: ' + report.what) : '',
           report.steps ? el('div', { class: 'quote' }, 'Steps: ' + report.steps) : '',
-          report.email ? el('div', { class: 'meta' }, 'Contact: ', el('a', { href: 'mailto:' + report.email }, report.email)) : el('div', { class: 'meta' }, 'No contact given'),
+          report.email ? el('div', { class: 'meta' }, 'Contact: ', el('a', { href: 'mailto:' + encodeURIComponent(report.email) }, report.email)) : el('div', { class: 'meta' }, 'No contact given'),
         );
       }
 

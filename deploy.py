@@ -122,7 +122,9 @@ def main():
         "from flask_app import application  # noqa: E402,F401\n"
     )
     upload(f"/var/www/{domain.lower().replace('.', '_')}_wsgi.py", wsgi.encode())
-    session.patch(f"{api}/webapps/{domain}/", data={"force_https": "true"}, timeout=60)
+    r = session.patch(f"{api}/webapps/{domain}/", data={"force_https": "true"}, timeout=60)
+    if r.status_code != 200:  # never left serving plain HTTP (Gemini's review, S-8)
+        sys.exit(f"force_https: HTTP {r.status_code} {r.text[:200]}")
     r = session.post(f"{api}/webapps/{domain}/reload/", timeout=120)
     if r.status_code != 200:
         sys.exit(f"reload: HTTP {r.status_code} {r.text[:200]}")

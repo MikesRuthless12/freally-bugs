@@ -44,6 +44,9 @@ PRODUCTS = {
     # ⚠ File Manager has no changelog yet: the first fixed report starts one.
     "file-manager": ("Freally File Manager", os.path.join(WORKSPACE, "Freally File Manager", "CHANGELOG.md")),
     "capture": ("Freally Capture", os.path.join(WORKSPACE, "Freally Capture", "CHANGELOG.md")),
+    # The backend has taken their reports since 2026-10-14; they had no tab.
+    "handscore": ("Freally Handscore", os.path.join(WORKSPACE, "Freally Handscore", "CHANGELOG.md")),
+    "takelight": ("Freally Takelight", os.path.join(WORKSPACE, "Freally Takelight", "CHANGELOG.md")),
 }
 STATUSES = ("investigating", "fixed", "wontfix", "duplicate", "spam")
 
@@ -216,6 +219,8 @@ def serve():
             self.send_response(status)
             self.send_header("Content-Type", kind + "; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
+            # the page's address carries this run's key: never passed on (S-7)
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             self.wfile.write(data)
 

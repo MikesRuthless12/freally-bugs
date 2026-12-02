@@ -97,11 +97,19 @@ def sign(key, p):
     return hmac.new(key, p.encode("ascii"), hashlib.sha256).hexdigest()
 
 
+def _no_constant(name):
+    """NaN and Infinity are not JSON: Python reads them, and NaN compares false
+    both ways, so a "time" of NaN slipped past the replay window (Gemini's
+    review, S-2). Refused like any other bad payload."""
+    raise ValueError(f"{name} is not JSON")
+
+
 def decode(p):
     """The app's facts from the base64url payload."""
     try:
         padded = p + "=" * (-len(p) % 4)
-        return json.loads(base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+        text = base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
+        return json.loads(text, parse_constant=_no_constant)
     except (ValueError, UnicodeError, binascii.Error) as error:
         raise Refused(400, "the payload is not base64url JSON") from error
 
