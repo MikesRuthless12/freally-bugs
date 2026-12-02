@@ -353,7 +353,9 @@ DOWNLOAD_LINKS = (
     ("a download page", re.compile(rb"""href\s*=\s*["'][^"']*download[^"']*["']""", re.I)),
     ("a Download button", re.compile(rb"<(?:a|button)\b[^>]*>\s*(?:<[^>]+>\s*)*download\b", re.I)),
 )
-PAGE_TEXT = re.compile(r"\.(html?|js|mjs|json|css|txt|xml|webmanifest)$", re.I)
+# Markdown and SVG too: sites publish both, and a link in either reached the
+# no-downloads gate unread (Gemini's review, S-5).
+PAGE_TEXT = re.compile(r"\.(html?|js|mjs|json|css|txt|xml|webmanifest|md|svg)$", re.I)
 
 
 def check_no_downloads(root):

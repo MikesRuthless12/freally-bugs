@@ -72,6 +72,16 @@ def client(tmp_path, sent):
 ADMIN = {"Authorization": "Bearer owner-token"}
 
 
+def test_a_report_whose_time_is_not_a_number_is_refused(client):
+    """S-2 (Gemini, 2026-12-01): Python's json reads NaN and Infinity, and NaN
+    compares false both ways, so a signed "time": NaN slipped past the replay
+    window and stored non-standard JSON."""
+    for bad in ("NaN", "Infinity", "-Infinity"):
+        p = payload(time=float(bad))
+        r = client.post("/api/report", json=body(p=p))
+        assert r.status_code == 400, bad
+
+
 def test_an_oversized_request_is_refused_before_it_is_read(client):
     """S-1 (Gemini, 2026-12-01): the body's size is capped before Flask reads
     and parses it; a report is at most 8 KiB of payload, so a multi-hundred-MB
