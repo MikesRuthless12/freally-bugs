@@ -8,3 +8,7 @@ data/
 secrets*.json
 keys*.json
 *config.json
+
+# the window-picture crate's build output (2026-12-03)
+window-picture/target/
+window-picture/Cargo.lock
