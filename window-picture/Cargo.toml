@@ -1,0 +1,24 @@
+[package]
+name = "freally-window-picture"
+description = "A picture of a Freally app's own window on the clipboard, for a bug report the person sends (Windows; elsewhere the report page says how to take one)."
+version = "1.0.0"
+edition = "2021"
+authors = ["Mike Weaver"]
+license = "GPL-3.0-only"
+repository = "https://github.com/MikesRuthless12/freally-bugs"
+publish = false
+
+# ⛔ **Why this crate exists (the owner, 2026-12-03).** A report is sent by the
+# person, as a GitHub issue or an email; *"as long as the subject line, app name,
+# image, etc. is the same on both"*. When Report is pressed, the app puts a picture
+# of **its own window, never the screen**, on the clipboard, and its report page or
+# dialog tells the person to paste it. Nothing is sent from here.
+#
+# ⛔ **Here, in the public repository, so every app can depend on it**
+# (`freally-window-picture = { git = "https://github.com/MikesRuthless12/freally-bugs",
+# tag = "window-picture-v1" }`), a public app included. No dependency: the few
+# Win32 calls are declared in the crate, so any app's `windows` version is fine.
+
+[dependencies]
+
+[workspace]
