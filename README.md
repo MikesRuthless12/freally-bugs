@@ -2,7 +2,12 @@
 
 How bug reports for the ten Freally apps that file them (Flipcopy, MIDI Master,
 Wavelyne, Unloop, Sourcerer, File Manager, Teleprompt, Capture, Handscore and
-Takelight) reach the developer. Private; All Rights Reserved.
+Takelight) reach the developer, and the kits every Freally app and site is built
+with. Free software under the GNU General Public License, version 3 only
+([`LICENSE`](LICENSE)); the Freally name, marks and icons stay the owner's
+([`TRADEMARKS.md`](TRADEMARKS.md)); what others made is listed in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md), and what was checked in
+[`docs/legal-review.md`](docs/legal-review.md). Free, forever.
 
 ## The design (owner, 2026-10-01)
 
