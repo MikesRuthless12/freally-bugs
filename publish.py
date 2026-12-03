@@ -207,7 +207,9 @@ ISSUES_DEFAULT = "MikesRuthless12/freally-bugs"
 
 # What /report-kit/ holds: the report page's script, its composer, its styles, and
 # the holding page's script (the cursor and the languages are added beside them).
-REPORT_KIT = ("report.js", "report-compose.js", "report.css", "holding.js")
+# emailcheck.js is no longer loaded (the page has no email field since 2026-12-03),
+# and stays published: nothing is taken down without the owner's word.
+REPORT_KIT = ("report.js", "report-compose.js", "report.css", "holding.js", "emailcheck.js")
 
 
 def report_page(template, product, spec):
