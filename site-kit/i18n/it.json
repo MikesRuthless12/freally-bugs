@@ -35,5 +35,6 @@
   "copied": "L'intera segnalazione è copiata: incollala dove vuoi.",
   "copyFailed": "Questo browser non ha voluto copiarla. Seleziona invece il testo nella issue o nell'e-mail.",
   "opened": "La tua segnalazione è aperta in una nuova scheda o nella tua app di posta: leggila, aggiungi l'immagine se ne hai una e inviala da lì. Grazie.",
-  "subject.label": "Oggetto di entrambe:"
+  "subject.label": "Oggetto di entrambe:",
+  "picture.ready": "{product} ha messo negli appunti un'immagine della sua finestra. Quando la issue o l'e-mail qui sotto è aperta, premi Ctrl+V (Cmd+V su un Mac) nel testo per aggiungerla. Per mostrare altro, fai tu uno screenshot: Windows+Maiusc+S su Windows, Cmd+Ctrl+Maiusc+4 su un Mac."
 }

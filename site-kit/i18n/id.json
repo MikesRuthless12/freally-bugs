@@ -35,5 +35,6 @@
   "copied": "Seluruh laporan sudah disalin: tempel di mana pun Anda mau.",
   "copyFailed": "Peramban ini tidak mau menyalinnya. Pilih teks di issue atau email sebagai gantinya.",
   "opened": "Laporan Anda terbuka di tab baru atau di aplikasi email Anda: bacalah, tambahkan gambar jika ada, lalu kirim dari sana. Terima kasih.",
-  "subject.label": "Subjek keduanya:"
+  "subject.label": "Subjek keduanya:",
+  "picture.ready": "{product} telah menaruh gambar jendelanya di papan klip Anda. Setelah issue atau email di bawah terbuka, tekan Ctrl+V (Cmd+V di Mac) di teksnya untuk menambahkannya. Untuk menunjukkan hal lain, ambil tangkapan layar sendiri: Windows+Shift+S di Windows, Cmd+Ctrl+Shift+4 di Mac."
 }

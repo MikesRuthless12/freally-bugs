@@ -35,5 +35,6 @@
   "copied": "Tout le rapport est copié : collez-le où vous voulez.",
   "copyFailed": "Ce navigateur n'a pas voulu le copier. Sélectionnez plutôt le texte dans l'issue ou l'e-mail.",
   "opened": "Votre rapport est ouvert dans un nouvel onglet ou dans votre messagerie : lisez-le, ajoutez votre image si vous en avez une, puis envoyez-le de là. Merci.",
-  "subject.label": "Objet des deux :"
+  "subject.label": "Objet des deux :",
+  "picture.ready": "{product} a placé une image de sa fenêtre dans votre presse-papiers. Une fois l'issue ou l'e-mail ci-dessous ouvert, appuyez sur Ctrl+V (Cmd+V sur un Mac) dans son texte pour l'ajouter. Pour montrer autre chose, faites votre propre capture : Windows+Maj+S sous Windows, Cmd+Ctrl+Maj+4 sur un Mac."
 }

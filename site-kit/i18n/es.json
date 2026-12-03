@@ -35,5 +35,6 @@
   "copied": "El informe completo está copiado: pégalo donde quieras.",
   "copyFailed": "Este navegador no quiso copiarlo. Selecciona el texto en el issue o en el correo.",
   "opened": "Tu informe está abierto en una pestaña nueva o en tu app de correo: léelo, añade tu imagen si tienes una y envíalo desde allí. Gracias.",
-  "subject.label": "Asunto de ambos:"
+  "subject.label": "Asunto de ambos:",
+  "picture.ready": "{product} ha puesto una imagen de su ventana en tu portapapeles. Cuando el issue o el correo de abajo esté abierto, pulsa Ctrl+V (Cmd+V en un Mac) en su texto para añadirla. Para mostrar otra cosa, haz tu propia captura: Windows+Mayús+S en Windows, Cmd+Ctrl+Mayús+4 en un Mac."
 }

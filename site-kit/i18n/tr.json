@@ -35,5 +35,6 @@
   "copied": "Raporun tamamı kopyalandı: istediğiniz yere yapıştırın.",
   "copyFailed": "Bu tarayıcı kopyalamadı. Bunun yerine sorundaki ya da e-postadaki metni seçin.",
   "opened": "Raporunuz yeni bir sekmede ya da e-posta uygulamanızda açık: okuyun, varsa görselinizi ekleyin ve oradan gönderin. Teşekkürler.",
-  "subject.label": "İkisinin konusu:"
+  "subject.label": "İkisinin konusu:",
+  "picture.ready": "{product} penceresinin bir görüntüsünü panonuza koydu. Aşağıdaki sorun ya da e-posta açılınca metninde Ctrl+V'ye (Mac'te Cmd+V) basarak ekleyin. Başka bir şey göstermek için kendiniz ekran görüntüsü alın: Windows'ta Windows+Shift+S, Mac'te Cmd+Ctrl+Shift+4."
 }

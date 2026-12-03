@@ -35,5 +35,6 @@
   "copied": "O relatório inteiro foi copiado: cole onde quiser.",
   "copyFailed": "Este navegador não quis copiar. Selecione o texto na issue ou no e-mail.",
   "opened": "Seu relatório está aberto em uma nova aba ou no seu app de e-mail: leia, adicione sua imagem se tiver uma e envie de lá. Obrigado.",
-  "subject.label": "Assunto dos dois:"
+  "subject.label": "Assunto dos dois:",
+  "picture.ready": "O {product} colocou uma imagem da janela dele na sua área de transferência. Depois de abrir a issue ou o e-mail abaixo, pressione Ctrl+V (Cmd+V no Mac) no texto para adicioná-la. Para mostrar outra coisa, faça sua própria captura: Windows+Shift+S no Windows, Cmd+Ctrl+Shift+4 no Mac."
 }

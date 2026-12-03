@@ -35,5 +35,6 @@
   "copied": "Cały raport jest skopiowany: wklej go, gdzie chcesz.",
   "copyFailed": "Ta przeglądarka nie chciała go skopiować. Zaznacz zamiast tego tekst w zgłoszeniu lub e-mailu.",
   "opened": "Twój raport jest otwarty w nowej karcie lub w aplikacji pocztowej: przeczytaj go, dodaj obraz, jeśli go masz, i wyślij stamtąd. Dziękujemy.",
-  "subject.label": "Temat obu:"
+  "subject.label": "Temat obu:",
+  "picture.ready": "{product} umieścił obraz swojego okna w schowku. Gdy zgłoszenie lub e-mail poniżej będzie otwarte, naciśnij w jego treści Ctrl+V (na Macu Cmd+V), aby go dodać. Aby pokazać coś innego, zrób własny zrzut: Windows+Shift+S w Windows, Cmd+Ctrl+Shift+4 na Macu."
 }
