@@ -66,6 +66,21 @@ pub fn copy_window(hwnd: isize) -> bool {
     }
 }
 
+/// Copies a picture of the window in front, when it is **this program's own**
+/// (the app's window, or a plugin's editor in its host's frame): the window the
+/// person just pressed Report in. `false`, with the clipboard untouched, when
+/// another program's window is in front, or on a system that is not Windows.
+pub fn copy_foreground_window() -> bool {
+    #[cfg(windows)]
+    {
+        win::foreground_of_this_process().is_some_and(copy_window)
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
 #[cfg(windows)]
 mod win {
     //! ⚠ The Win32 calls, declared here (no `windows` crate, so any app's version
@@ -108,6 +123,8 @@ mod win {
     #[link(name = "user32")]
     extern "system" {
         fn IsWindow(hwnd: isize) -> i32;
+        fn GetForegroundWindow() -> isize;
+        fn GetWindowThreadProcessId(hwnd: isize, process: *mut u32) -> u32;
         fn GetWindowRect(hwnd: isize, rect: *mut Rect) -> i32;
         fn GetDC(hwnd: isize) -> isize;
         fn ReleaseDC(hwnd: isize, hdc: isize) -> i32;
@@ -142,6 +159,22 @@ mod win {
         fn GlobalLock(memory: isize) -> *mut c_void;
         fn GlobalUnlock(memory: isize) -> i32;
         fn GlobalFree(memory: isize) -> isize;
+        fn GetCurrentProcessId() -> u32;
+    }
+
+    /// The window in front, when this process owns it.
+    pub(super) fn foreground_of_this_process() -> Option<isize> {
+        // SAFETY: `GetForegroundWindow` takes nothing; the process id is written
+        // into a live local.
+        unsafe {
+            let hwnd = GetForegroundWindow();
+            if hwnd == 0 {
+                return None;
+            }
+            let mut process = 0u32;
+            GetWindowThreadProcessId(hwnd, &mut process);
+            (process == GetCurrentProcessId()).then_some(hwnd)
+        }
     }
 
     /// The window drawn into a bitmap: its size and its BGRA rows, bottom-up.
@@ -308,6 +341,13 @@ mod tests {
             dib(MAX_SIDE + 1, 1, &vec![0; (MAX_SIDE as usize + 1) * 4]),
             None
         );
+    }
+
+    /// The window in front is a terminal's while tests run, another program's:
+    /// no picture, and the clipboard is never touched.
+    #[test]
+    fn another_programs_window_in_front_is_no_picture() {
+        assert!(!copy_foreground_window());
     }
 
     /// No window, no picture, and the clipboard is never touched.
