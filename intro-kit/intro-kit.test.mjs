@@ -52,3 +52,42 @@ test('⛔ a sound that never starts does not hold the picture at its first frame
   state.page += 2000;
   assert.equal(clock(), 2000);
 });
+
+// ── destroy() during play() (Gemini's review of Bugs, B-5) ──────────────────
+
+/** A WebGL2 stand-in that answers every call: enough to build the intro. */
+function fakeGl() {
+  const any = new Proxy(function () {}, {
+    get: (_t, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 1 : any),
+    apply: () => any,
+  });
+  return any;
+}
+
+test('⛔ destroy() while the intro plays ends its promise and stops its sound', async () => {
+  const frames = [];
+  globalThis.requestAnimationFrame = (fn) => frames.push(fn);
+  globalThis.cancelAnimationFrame = () => {};
+  globalThis.performance ??= { now: () => Date.now() };
+  const { createIntro } = await import('./kit/core/intro.js');
+  const canvas = { width: 10, height: 10, getContext: () => fakeGl() };
+  const scene = { duration: 60_000, frame: () => ({}), still: 0 };
+  let intro;
+  try {
+    intro = createIntro(canvas, scene, {}, { pixelRatio: 1 });
+  } catch (e) {
+    assert.fail(`the intro could not be built on the stand-in GL: ${e.message}`);
+  }
+  const stops = [];
+  const context = {
+    state: 'running',
+    currentTime: 0,
+    destination: {},
+    createBufferSource: () => ({ connect() {}, start() {}, stop: () => stops.push('stop'), disconnect: () => stops.push('disconnect') }),
+  };
+  const playing = intro.play({ audio: {}, context });
+  intro.destroy();
+  const ended = await Promise.race([playing.then(() => 'ended'), new Promise((r) => setTimeout(() => r('hung'), 200))]);
+  assert.equal(ended, 'ended', "play()'s promise ends when the intro is destroyed");
+  assert.ok(stops.includes('stop'), 'its sound is stopped');
+});

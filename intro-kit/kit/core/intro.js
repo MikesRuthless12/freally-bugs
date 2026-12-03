@@ -468,6 +468,11 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
 
   let raf = 0;
   let stopped = false;
+  // The play under way: its promise's end and its sound, so destroy() ends
+  // both (Gemini's review, B-5: destroyed mid-play, the promise never
+  // ended and the sound played on).
+  let ending = null;
+  let sound = null;
 
   /**
    * Runs it. `audio`: an AudioBuffer to play from its first sample, or none. ⚠ Only on a context
@@ -475,11 +480,18 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
    * intro plays silent on the page's clock instead.
    */
   function play({ audio = null, context = null } = {}) {
-    return new Promise((done) => {
+    return new Promise((resolve) => {
+      const done = () => {
+        ending = null;
+        resolve();
+      };
+      if (stopped) return done();
+      ending = done;
       const now = () => performance.now();
       let clock;
       if (audio !== null && context !== null && context.state === 'running') {
         const source = context.createBufferSource();
+        sound = source;
         source.buffer = audio;
         source.connect(context.destination);
         const start = context.currentTime + 0.05;
@@ -508,6 +520,16 @@ export function createIntro(canvas, scene, image, { pixelRatio = globalThis.devi
     destroy() {
       stopped = true;
       cancelAnimationFrame(raf);
+      if (sound !== null) {
+        try {
+          sound.stop();
+          sound.disconnect();
+        } catch {
+          // already stopped, or never started
+        }
+        sound = null;
+      }
+      ending?.();
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
