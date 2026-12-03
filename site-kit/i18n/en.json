@@ -35,5 +35,6 @@
   "copied": "The whole report is copied: paste it wherever you like.",
   "copyFailed": "This browser would not copy it. Select the text in the issue or the email instead.",
   "opened": "Your report is open in a new tab or in your mail app: read it, add your picture if you have one, and send it from there. Thank you.",
-  "subject.label": "Subject of both:"
+  "subject.label": "Subject of both:",
+  "picture.ready": "{product} has put a picture of its window on your clipboard. Once the issue or the email below is open, press Ctrl+V (Cmd+V on a Mac) in its text to add it. To show something else, take your own instead: Windows+Shift+S on Windows, Cmd+Ctrl+Shift+4 on a Mac."
 }

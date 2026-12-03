@@ -2,8 +2,9 @@
  * The report page on every Freally docs site (owner, 2026-10-01; with no server
  * since 2026-12-03).
  *
- * The app opens /freally-<product>/report/#p=<payload>&l=<lang> (an `s` beside it,
- * from apps that still sign, is ignored: there is no server left to check it).
+ * The app opens /freally-<product>/report/#p=<payload>&l=<lang>, with `&c=1` when it
+ * has put a picture of its own window on the clipboard (an `s` beside them, from
+ * apps that still sign, is ignored: there is no server left to check it).
  * `p` is the app's facts, base64url JSON; this page shows them read-only, and the
  * person adds what happened and how. ⛔ Then the page sends nothing: it fills in a
  * GitHub issue and an email to the developer (report-compose.js), the same subject
@@ -27,6 +28,7 @@
   var LANGS = window.FREALLY_REPORT_LANGS || [{ code: 'en', name: 'English' }];
   var params = new URLSearchParams(window.location.hash.slice(1));
   var p = params.get('p');
+  var pictured = params.get('c') === '1';
   var lang = 'en';
 
   function pickLanguage() {
@@ -147,6 +149,7 @@
     var nodes = document.querySelectorAll('[data-t]');
     for (var i = 0; i < nodes.length; i += 1) nodes[i].textContent = t(nodes[i].getAttribute('data-t'));
     $('email-note').textContent = t('email.note');
+    $('picture').textContent = t(pictured ? 'picture.ready' : 'picture.how');
     $('intro').hidden = !app;
     $('none').hidden = !!app;
     $('recorded').hidden = !app;

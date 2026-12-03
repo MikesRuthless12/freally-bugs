@@ -35,5 +35,6 @@
   "copied": "Der ganze Bericht ist kopiert: Füge ihn ein, wo du willst.",
   "copyFailed": "Dieser Browser wollte nicht kopieren. Markiere stattdessen den Text im Issue oder in der E-Mail.",
   "opened": "Dein Bericht ist in einem neuen Tab oder in deiner Mail-App geöffnet: Lies ihn, füge dein Bild hinzu, wenn du eins hast, und sende ihn von dort. Danke.",
-  "subject.label": "Betreff von beiden:"
+  "subject.label": "Betreff von beiden:",
+  "picture.ready": "{product} hat ein Bild seines Fensters in deine Zwischenablage gelegt. Sobald das Issue oder die E-Mail unten offen ist, drücke im Text Strg+V (auf einem Mac Cmd+V), um es einzufügen. Willst du etwas anderes zeigen, mach selbst einen Screenshot: Windows+Umschalt+S unter Windows, Cmd+Ctrl+Umschalt+4 auf einem Mac."
 }

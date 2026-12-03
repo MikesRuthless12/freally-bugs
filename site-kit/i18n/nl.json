@@ -35,5 +35,6 @@
   "copied": "Het hele rapport is gekopieerd: plak het waar je wilt.",
   "copyFailed": "Deze browser wilde het niet kopiëren. Selecteer in plaats daarvan de tekst in de issue of de e-mail.",
   "opened": "Je rapport staat open in een nieuw tabblad of in je mailapp: lees het, voeg je afbeelding toe als je er een hebt, en verstuur het van daaruit. Bedankt.",
-  "subject.label": "Onderwerp van beide:"
+  "subject.label": "Onderwerp van beide:",
+  "picture.ready": "{product} heeft een afbeelding van zijn venster op je klembord gezet. Zodra de issue of de e-mail hieronder open is, druk je in de tekst op Ctrl+V (Cmd+V op een Mac) om hem toe te voegen. Wil je iets anders laten zien, maak dan zelf een: Windows+Shift+S op Windows, Cmd+Ctrl+Shift+4 op een Mac."
 }

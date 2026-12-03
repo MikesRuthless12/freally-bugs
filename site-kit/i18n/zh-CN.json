@@ -35,5 +35,6 @@
   "copied": "完整报告已复制：可粘贴到任何地方。",
   "copyFailed": "此浏览器无法复制。请改为在议题或邮件中选中文本。",
   "opened": "你的报告已在新标签页或邮件应用中打开：请阅读，如有图片请添加，然后从那里发送。谢谢！",
-  "subject.label": "两者的主题："
+  "subject.label": "两者的主题：",
+  "picture.ready": "{product} 已将其窗口的图片放到你的剪贴板。打开下方的议题或邮件后，在正文中按 Ctrl+V（Mac 上按 Cmd+V）即可添加。如需展示其他内容，请自行截图：Windows 上按 Windows+Shift+S，Mac 上按 Cmd+Ctrl+Shift+4。"
 }

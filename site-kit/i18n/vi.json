@@ -35,5 +35,6 @@
   "copied": "Đã sao chép toàn bộ báo cáo: dán vào bất cứ đâu bạn muốn.",
   "copyFailed": "Trình duyệt này không cho sao chép. Hãy chọn văn bản trong issue hoặc email.",
   "opened": "Báo cáo của bạn đã mở trong thẻ mới hoặc ứng dụng thư: đọc lại, thêm hình nếu có, rồi gửi từ đó. Cảm ơn bạn.",
-  "subject.label": "Tiêu đề của cả hai:"
+  "subject.label": "Tiêu đề của cả hai:",
+  "picture.ready": "{product} đã đặt ảnh cửa sổ của ứng dụng vào bộ nhớ tạm của bạn. Khi issue hoặc email bên dưới đã mở, nhấn Ctrl+V (Cmd+V trên Mac) trong nội dung để thêm vào. Để cho thấy thứ khác, hãy tự chụp: Windows+Shift+S trên Windows, Cmd+Ctrl+Shift+4 trên Mac."
 }
