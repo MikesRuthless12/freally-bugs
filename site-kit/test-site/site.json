@@ -1,0 +1,28 @@
+{
+  "product": "home",
+  "name": "Freally Products",
+  "icon": "freally-icon.png",
+  "iconVersion": "2",
+  "pages": ["index"],
+  "nav": [
+    { "href": "#products", "key": "kit.nav.products" },
+    { "href": "#about", "key": "kit.nav.about" }
+  ],
+  "badge": "hero.badge",
+  "price": "site.price",
+  "legal": ["footer.rights"],
+  "heroActions": [
+    { "href": "#products", "key": "hero.cta.apps", "primary": true },
+    { "href": "#about", "key": "about.title" }
+  ],
+  "chips": ["Windows", "macOS", "Linux", "@hero.chipLanguages|18 languages"],
+  "strings": {
+    "site.tagline": "Desktop apps for producers and creators.",
+    "site.description": "Ten desktop apps for Windows, macOS and Linux: six for making music and four for the work around it. Free forever, with no ads.",
+    "site.price": "Every Freally app is free, forever: no paid tiers, no ads, nothing to buy.",
+    "hero.badge": "Ten apps · one family",
+    "hero.cta.apps": "See the ten apps",
+    "about.title": "About Freally",
+    "footer.rights": "© 2026 Mike Weaver. Free forever."
+  }
+}
