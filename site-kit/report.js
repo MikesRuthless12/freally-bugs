@@ -1,28 +1,32 @@
 /*
- * The report page on every Freally docs site (owner, 2026-10-01).
+ * The report page on every Freally docs site (owner, 2026-10-01; with no server
+ * since 2026-12-03).
  *
- * The app opens /freally-<product>/report/#p=<payload>&s=<signature>&l=<lang>.
- * `p` is the app's facts, base64url JSON, signed by the app as `s`; this page
- * shows them read-only and sends `p` and `s` back exactly as they came, with
- * what the person typed beside them. ⛔ It never changes `p`: the backend checks
- * the signature, and a changed fact is refused.
+ * The app opens /freally-<product>/report/#p=<payload>&l=<lang> (an `s` beside it,
+ * from apps that still sign, is ignored: there is no server left to check it).
+ * `p` is the app's facts, base64url JSON; this page shows them read-only, and the
+ * person adds what happened and how. ⛔ Then the page sends nothing: it fills in a
+ * GitHub issue and an email to the developer (report-compose.js), the same subject
+ * and the same words in both, and the person opens one, adds a picture, and sends
+ * it themselves. Opened without facts (from the site), it files a plain report.
  *
  * ⚠ Everything from the URL is drawn with textContent, never innerHTML, so a
- * report cannot put markup on the page.
+ * report cannot put markup on the page; links are built by report-compose.js,
+ * which encodes every part.
  */
 (function () {
   'use strict';
 
-  var BACKEND = 'https://freallyproducts.pythonanywhere.com';
+  var Compose = window.FreallyReportCompose;
   var STORE = 'freally-report-lang';
   var html = document.documentElement;
   var product = html.getAttribute('data-product');
   var productName = html.getAttribute('data-product-name');
+  var repo = Compose.issuesRepo(html.getAttribute('data-issues'));
   var STRINGS = window.FREALLY_REPORT_STRINGS || {};
   var LANGS = window.FREALLY_REPORT_LANGS || [{ code: 'en', name: 'English' }];
   var params = new URLSearchParams(window.location.hash.slice(1));
   var p = params.get('p');
-  var s = params.get('s');
   var lang = 'en';
 
   function pickLanguage() {
@@ -47,6 +51,7 @@
     var text = (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
     vars = vars || {};
     vars.product = productName;
+    vars.email = Compose.EMAIL;
     return text.replace(/\{(\w+)\}/g, function (_, name) {
       return vars[name] !== undefined ? String(vars[name]) : '';
     });
@@ -65,11 +70,13 @@
     }
   }
 
-  var app = p && s && /^[0-9a-f]{64}$/i.test(s) ? decode(p) : null;
-  if (!app || app.product !== product) app = null;
+  var app = p ? decode(p) : null;
+  if (!app || typeof app !== 'object' || app.product !== product) app = null;
+  // The same report opened twice has the same number; one started here, its own.
+  var id = Compose.reportId(app ? p : String(Date.now()) + Math.random());
 
-  function $(id) {
-    return document.getElementById(id);
+  function $(name) {
+    return document.getElementById(name);
   }
 
   function row(table, label, value, mono) {
@@ -78,7 +85,7 @@
     var th = document.createElement('th');
     var td = document.createElement('td');
     th.textContent = label;
-    td.textContent = value;
+    td.textContent = Compose.scrub(value);
     if (mono) td.className = 'mono';
     tr.appendChild(th);
     tr.appendChild(td);
@@ -95,7 +102,7 @@
         new Date(app.time * 1000),
       );
     } catch (e) {
-      when = new Date(app.time * 1000).toISOString();
+      when = '';
     }
     row(table, t('fact.kind'), t('kind.' + app.kind));
     row(table, t('fact.type'), app.type);
@@ -112,91 +119,76 @@
     }
   }
 
+  function report() {
+    return Compose.compose({
+      productName: productName,
+      app: app,
+      what: $('what').value,
+      steps: $('steps').value,
+      lang: lang,
+      id: id,
+    });
+  }
+
+  /** The three links and the subject, as the words stand now. */
+  function fill() {
+    var r = report();
+    var links = Compose.links({ repo: repo, subject: r.subject, body: r.body });
+    $('github').href = links.github;
+    $('gmail').href = links.gmail;
+    $('mailto').href = links.mailto;
+    $('subject').textContent = r.subject;
+  }
+
   function draw() {
     html.lang = lang;
     html.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = t('title') + ' · ' + productName;
     var nodes = document.querySelectorAll('[data-t]');
     for (var i = 0; i < nodes.length; i += 1) nodes[i].textContent = t(nodes[i].getAttribute('data-t'));
-    $('report').hidden = !app;
+    $('email-note').textContent = t('email.note');
+    $('intro').hidden = !app;
     $('none').hidden = !!app;
+    $('recorded').hidden = !app;
     drawFacts();
-    checkEmail();
+    fill();
   }
 
-  function checkEmail() {
-    var input = $('email');
-    var note = $('email-note');
-    var value = input.value;
-    if (!value.trim()) {
-      note.textContent = '';
-      input.setCustomValidity('');
-      return true;
-    }
-    if (!window.FreallyEmail.isValid(value)) {
-      note.textContent = t('email.invalid');
-      input.setCustomValidity(t('email.invalid'));
-      return false;
-    }
-    input.setCustomValidity('');
-    var suggestion = window.FreallyEmail.hint(value);
-    note.textContent = suggestion ? t('email.hint', { suggestion: suggestion }) : '';
-    return true;
-  }
-
-  function say(key, vars, good) {
+  function say(key, good) {
     var status = $('status');
-    status.textContent = t(key, vars);
+    status.textContent = t(key);
     status.className = good ? 'status good' : 'status bad';
   }
 
-  function send(event) {
-    event.preventDefault();
-    if (!checkEmail()) return;
-    var button = $('send');
-    button.disabled = true;
-    say('sending', {}, true);
-    fetch(BACKEND + '/api/report', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        p: p,
-        s: s,
-        user: {
-          what: $('what').value,
-          steps: $('steps').value,
-          email: window.FreallyEmail.clean($('email').value),
-        },
-      }),
-    })
-      .then(function (response) {
-        return response
-          .json()
-          .catch(function () {
-            return {};
-          })
-          .then(function (body) {
-            if (response.status === 201) {
-              say('sent', { ref: body.ref }, true);
-              $('form').hidden = true;
-            } else if (response.status === 200) {
-              say('duplicate', {}, true);
-              $('form').hidden = true;
-            } else if (response.status === 403) {
-              say('refused', {}, false);
-            } else if (response.status === 429) {
-              say('tooMany', {}, false);
-              button.disabled = false;
-            } else {
-              say('failed', {}, false);
-              button.disabled = false;
-            }
-          });
-      })
-      .catch(function () {
-        say('failed', {}, false);
-        button.disabled = false;
-      });
+  function copy() {
+    var r = report();
+    var text = r.subject + '\n\n' + r.body;
+    var done = function () {
+      say('copied', true);
+    };
+    var fallback = function () {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      if (ok) done();
+      else say('copyFailed', false);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
   }
 
   function languages() {
@@ -229,7 +221,17 @@
 
   lang = pickLanguage();
   languages();
-  $('email').addEventListener('input', checkEmail);
-  $('form').addEventListener('submit', send);
+  $('what').addEventListener('input', fill);
+  $('steps').addEventListener('input', fill);
+  $('form').addEventListener('submit', function (event) {
+    event.preventDefault();
+  });
+  ['github', 'gmail', 'mailto'].forEach(function (road) {
+    $(road).addEventListener('click', function () {
+      fill();
+      say('opened', true);
+    });
+  });
+  $('copy').addEventListener('click', copy);
   draw();
 })();

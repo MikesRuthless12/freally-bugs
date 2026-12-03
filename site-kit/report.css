@@ -146,19 +146,52 @@ button:focus-visible {
   outline-offset: 1px;
 }
 
-button {
-  margin-block-start: 8px;
+/* The ways to send it (2026-12-03): a GitHub issue first, then the email, then a copy. */
+.roads {
+  display: grid;
+  gap: 16px;
+  margin-block: 12px;
+}
+
+.road {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.road .note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.button {
+  display: inline-block;
   padding: 10px 22px;
-  background: var(--primary);
-  color: #0b1406;
-  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: progress;
+.button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #0b1406;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+#subject {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .status.good {
