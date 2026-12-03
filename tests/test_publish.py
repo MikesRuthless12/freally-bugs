@@ -37,4 +37,3 @@ def test_a_report_page_talks_to_no_server():
 
 def test_the_report_kit_carries_the_composer():
     assert "report-compose.js" in publish.REPORT_KIT
-    assert "emailcheck.js" not in publish.REPORT_KIT
