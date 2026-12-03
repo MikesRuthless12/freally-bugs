@@ -8,9 +8,29 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-9 fixes, the newest on 2026-12-03.
+10 fixes, the newest on 2026-12-03.
 
 ## 2026-12
+
+### fixes/harvest.py: every repo's bug fixes from its history, in its docs/bug-fixes.md (the owner, 2026-12-03)
+
+`24444de`, 2026-12-03
+
+The owner: "i need all my repos/apps bug fixes to be somewhere and how i fixed
+them, like the cause and everything as a part of my changelogs".
+
+A fix is told by its subject (fix, bug, crash, panic, regression, owner's bug,
+Gemini's review, a red test) or by a Bug-fix: line; bookkeeping that mentions
+fixes (Roadmap, Docs, Site kit, Merge, Publish, Handoff) is not one. Each entry
+keeps the commit's story without its trailers, cut at a paragraph past 1,200
+characters, with where the rest is. --redact takes former roster names out,
+from the private list (never in a repository): names of two words or more
+with a capital, ids only as code, so everyday words stay. --out for Flipcopy,
+whose docs/ is its site's repository.
+
+Tests first: test_harvest.py failed before the tool existed; tests 8 passed.
+Run over all 17 repositories: 729 fixes, every file scanned clean before its
+commit.
 
 ### Freally Bugs is free software: GPL-3.0-only, the brand kept back, every third party credited, the legal review written (owner, 2026-11-30 / 2026-12-03)
 
