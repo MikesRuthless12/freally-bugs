@@ -135,6 +135,8 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": (),
+        # public since 2026-11-30: its reports go to its own issues
+        "issues": "MikesRuthless12/freally-teleprompt",
     },
     # ⚠ Each excludes what sits in its docs/ but isn't the site: internal notes
     # and the raw Markdown its pages are generated from.
@@ -196,6 +198,28 @@ SITES = {
         "exclude": (".gitignore", ".gitattributes"),
     },
 }
+
+# ⛔ Reports with no server (the owner, 2026-12-03): a report page fills in a GitHub
+# issue and an email, and the person sends them. A public product's issues go to its
+# own repository ("issues" in its entry, added the day it goes public); a private
+# one's to the fleet's public inbox, since nobody else can file in a private repository.
+ISSUES_DEFAULT = "MikesRuthless12/freally-bugs"
+
+# What /report-kit/ holds: the report page's script, its composer, its styles, and
+# the holding page's script (the cursor and the languages are added beside them).
+REPORT_KIT = ("report.js", "report-compose.js", "report.css", "holding.js")
+
+
+def report_page(template, product, spec):
+    """A product's report page: its id, its name, and where its issues go."""
+    name = spec["name"] if isinstance(spec, dict) else spec
+    issues = spec.get("issues", ISSUES_DEFAULT) if isinstance(spec, dict) else ISSUES_DEFAULT
+    return (
+        template.replace("{{PRODUCT}}", product)
+        .replace("{{PRODUCT_NAME}}", name)
+        .replace("{{ISSUES}}", issues)
+    )
+
 
 # ⚠ Products whose docs site is not built yet (owner, 2026-10-01): a holding
 # page — the product's name and "documentation is coming soon; there are no
@@ -412,7 +436,7 @@ def main():
         shutil.copy(os.path.join(root_icons, icon), os.path.join(PAGES, icon))
     shutil.copy(os.path.join(KIT, "pages-README.md"), os.path.join(PAGES, "README.md"))
     os.makedirs(os.path.join(PAGES, "report-kit"), exist_ok=True)
-    for name in ("report.js", "report.css", "emailcheck.js", "holding.js"):
+    for name in REPORT_KIT:
         shutil.copy(os.path.join(KIT, name), os.path.join(PAGES, "report-kit", name))
     # the fleet cursor (owner, 2026-10-23) on the report and holding pages too,
     # the site kit's own copy
@@ -426,8 +450,7 @@ def main():
         folder = os.path.join(PAGES, f"freally-{product}")
         for name, content in files.items():
             write(os.path.join(folder, *name.split("/")), content)
-        page = template.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", spec["name"])
-        write(os.path.join(folder, "report", "index.html"), page)
+        write(os.path.join(folder, "report", "index.html"), report_page(template, product, spec))
         sources.append(f"{product} {commit}")
         print(f"{product}: {len(files)} files from {spec['branch']} @ {commit}")
 
@@ -437,8 +460,7 @@ def main():
         page = holding.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", name)
         write(os.path.join(folder, "index.html"), page)
         # its report page: the apps report before their docs exist (owner, 2026-10-01)
-        report = template.replace("{{PRODUCT}}", product).replace("{{PRODUCT_NAME}}", name)
-        write(os.path.join(folder, "report", "index.html"), report)
+        write(os.path.join(folder, "report", "index.html"), report_page(template, product, name))
         # the icons site-kit/icons.py derived from the owner's masters
         icons = os.path.join(KIT, "icons", product)
         for icon in sorted(os.listdir(icons)):

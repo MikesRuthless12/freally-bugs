@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-product="{{PRODUCT}}" data-product-name="{{PRODUCT_NAME}}">
+<html lang="en" dir="ltr" data-product="{{PRODUCT}}" data-product-name="{{PRODUCT_NAME}}" data-issues="{{ISSUES}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ⛔ Nothing is sent from this page (the owner, 2026-12-03): it only fills in
+         links the person opens and sends themselves, so it talks to no server. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://freallyproducts.pythonanywhere.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="robots" content="noindex" />
     <title>Report a problem · {{PRODUCT_NAME}}</title>
@@ -27,31 +29,50 @@
       </a>
       <h1 data-t="title">Report a problem</h1>
 
+      <p id="intro" data-t="intro"></p>
       <p id="none" data-t="none" hidden></p>
 
-      <section id="report" hidden>
-        <p data-t="intro"></p>
+      <section id="recorded" hidden>
         <h2 data-t="facts.heading"></h2>
         <p class="note" data-t="facts.note"></p>
         <table id="facts"></table>
-
-        <form id="form" novalidate>
-          <h2 data-t="you.heading"></h2>
-          <label for="what" data-t="what.label"></label>
-          <textarea id="what" rows="4" maxlength="4000"></textarea>
-          <label for="steps" data-t="steps.label"></label>
-          <textarea id="steps" rows="4" maxlength="4000"></textarea>
-          <label for="email" data-t="email.label"></label>
-          <input id="email" type="email" maxlength="254" autocomplete="email" />
-          <p id="email-note" class="note" aria-live="polite"></p>
-          <p class="note" data-t="privacy"></p>
-          <button id="send" type="submit" data-t="send"></button>
-        </form>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
+
+      <form id="form" novalidate>
+        <h2 data-t="you.heading"></h2>
+        <label for="what" data-t="what.label"></label>
+        <textarea id="what" rows="4" maxlength="4000"></textarea>
+        <label for="steps" data-t="steps.label"></label>
+        <textarea id="steps" rows="4" maxlength="4000"></textarea>
+
+        <h2 data-t="picture.heading"></h2>
+        <p data-t="picture.how"></p>
+
+        <h2 data-t="send.heading"></h2>
+        <p class="note" data-t="privacy"></p>
+        <div class="roads">
+          <div class="road">
+            <a id="github" class="button primary" href="#" target="_blank" rel="noopener noreferrer" data-t="github"></a>
+            <p class="note" data-t="github.note"></p>
+          </div>
+          <div class="road">
+            <a id="gmail" class="button" href="#" target="_blank" rel="noopener noreferrer" data-t="gmail"></a>
+            <a id="mailto" class="button" href="#" data-t="mailto"></a>
+            <p class="note" id="email-note"></p>
+          </div>
+          <div class="road">
+            <button id="copy" class="button" type="button" data-t="copy"></button>
+          </div>
+        </div>
+        <p class="note">
+          <span data-t="subject.label"></span>
+          <code id="subject"></code>
+        </p>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </main>
-    <script src="/report-kit/emailcheck.js"></script>
     <script src="/report-kit/report-strings.js"></script>
+    <script src="/report-kit/report-compose.js"></script>
     <script src="/report-kit/report.js"></script>
   </body>
 </html>

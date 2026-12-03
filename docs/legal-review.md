@@ -6,7 +6,8 @@ Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claud
 
 | What | Verdict | Why |
 |---|---|---|
-| `backend/` (the bug-report service), `dashboard/`, `publish.py`, `deploy.py`, `live_check.py` | cleared | the owner's own code; Flask and Requests are installed, not shipped |
+| `backend/` (the bug-report service), `dashboard/`, `publish.py`, `deploy.py`, `live_check.py` | cleared | the owner's own code; Flask and Requests are installed, not shipped. The backend, dashboard, `deploy.py` and `live_check.py` are retired since 2026-12-03 (kept, not deployed) |
+| The report page with no server (`site-kit/report-compose.js`, `report.js`, `report.html`; 2026-12-03) | cleared | the owner's own code. **Data and privacy:** the page sends nothing and talks to no server (`connect-src 'none'`); it fills in a GitHub issue and an email, which the person reads, may change, and sends themselves. Their home folder's name is taken out of every detail first, and the page says a GitHub issue is public. **Platform terms:** GitHub's documented new-issue link (`/issues/new?title=&body=`), Gmail's compose link and a standard `mailto:` link, each opened by the person: no account of theirs is used for them. The report number is the owner's own FNV-1a hash |
 | `site-kit/` (every Freally site's shell, its builder, its pages and strings) | cleared | the owner's own code and words; its two typefaces under OFL-1.1 with their texts (`THIRD-PARTY-NOTICES.md`) |
 | `site-kit/test-site/` | cleared | the sources of the owner's own home page, freallyproducts.com, as the kit's test fixture |
 | `cursor-kit/`, `plot-kit/`, `eula-kit/`, `ui-kit/`, `intro-kit/` | cleared | the owner's own code. The intro kit is the engine only since 2026-11-30: no scene, music or sound |
