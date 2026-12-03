@@ -91,3 +91,15 @@ test('⛔ destroy() while the intro plays ends its promise and stops its sound',
   assert.equal(ended, 'ended', "play()'s promise ends when the intro is destroyed");
   assert.ok(stops.includes('stop'), 'its sound is stopped');
 });
+
+// ── each app's hold (the owner, 2026-12-01: the icon stays "as long as the intro was before …
+// and then go to the app"; every app's own value lives here, never in the app) ────────────────
+
+test('⛔ each app holds its icon for its old intro’s length, and the whole intro stays under 12 s', async () => {
+  const { HOLD_MS, LEAVE_MS } = await import('./kit/core/intro.js');
+  assert.deepEqual(HOLD_MS, { 'file-manager': 8020, 'midi-master': 8127, sourcerer: 8127, wavelyne: 8409 });
+  for (const [app, hold] of Object.entries(HOLD_MS)) {
+    assert.ok(hold + LEAVE_MS < 12_000, `${app}: ${hold} + ${LEAVE_MS} ms`);
+  }
+  assert.ok(Object.isFrozen(HOLD_MS));
+});

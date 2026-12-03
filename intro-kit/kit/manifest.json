@@ -1,10 +1,10 @@
 {
-  "version": "59ff32a2f633",
+  "version": "ef1fd710ddb1",
   "layers": {
-    "core": "1576863bc0fb"
+    "core": "2412f2ab5d6c"
   },
   "files": {
-    "core/intro.d.ts": "111e9162452ff2be89826d2a8a6d453cf3dec6800f25ad28e4dcf5d3a36bd099",
-    "core/intro.js": "2ca982dd1be9b5510561c2da9fcc1d0f00cdcb2f7c41c66ee1e0a5bf6f825fc8"
+    "core/intro.d.ts": "8900e5775a17f8d40336a67e9c4d28254dc6ff8bb29d5f36dfff4876cd2a3cc6",
+    "core/intro.js": "582651878433fd6706b86b750e0f3b5ddefb6da5d37d1953ccae870b405eba96"
   }
 }

@@ -20,6 +20,17 @@
 export const LEAVE_MS = 420;
 /** Reduced motion: the still, this long, silent. */
 export const STILL_MS = 900;
+/**
+ * Each app's hold, ms: its icon shows, still and silent, for as long as its old intro played,
+ * then fades and the app opens (the owner, 2026-12-01: "stay there … as long as the intro was
+ * before … and then go to the app"). An app takes its own value from here, never its own number.
+ */
+export const HOLD_MS = Object.freeze({
+  'file-manager': 8020,
+  'midi-master': 8127,
+  sourcerer: 8127,
+  wavelyne: 8409,
+});
 /** How long the sound's clock may stand still before the page's clock takes over, ms. */
 export const STALL_MS = 500;
 
