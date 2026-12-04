@@ -162,6 +162,8 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": ("local-security-tooling.md", "manual.md"),
+        # public since 2026-12-04: its reports go to its own issues
+        "issues": "MikesRuthless12/freally-capture",
     },
     # Out of HOLDING 2026-10-28 (owner, 2026-10-28: "publish it", after Phase
     # 4.6 closed at v0.5.6). ⛔ Its docs/ also holds what isn't the site: the
