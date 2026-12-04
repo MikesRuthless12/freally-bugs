@@ -1,6 +1,6 @@
 # Third-party notices
 
-Freally Bugs is the owner's own work under GPL-3.0-only ([`LICENSE`](LICENSE)), except for what is listed here. Each item's licence allows it to be shipped with GPL-3.0 code.
+Freally Bugs is the owner's own work under AGPL-3.0-only ([`LICENSE`](LICENSE)), except for what is listed here. Each item's licence allows it to be shipped with AGPL-3.0 code.
 
 | What | Where | Licence | Its text |
 |---|---|---|---|
