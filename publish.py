@@ -99,7 +99,9 @@ SITES = {
         # 2026-12-01 (owner: "update Wavelyne's new name everywhere including the
         # freallyproducts.com site and it's docs site"): the renamed repository's
         # newest integrated branch, whose site is current in 18 languages.
-        "branch": "recovered/integrate-m12-14",
+        # 2026-12-04 (Wavelyne's session): `merge/m12-eq-dynamics`, the one line once
+        # the integration line is merged into it (the AGPL footer, the current kit).
+        "branch": "merge/m12-eq-dynamics",
         "path": "docs",
         # what its check-docs-site.mjs publishes on purpose: the licence proofs, the crash page
         "markdown": ("legal/*.md", "runbooks/crash.md"),
