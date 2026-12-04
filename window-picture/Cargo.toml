@@ -4,7 +4,7 @@ description = "A picture of a Freally app's own window on the clipboard, for a b
 version = "1.0.0"
 edition = "2021"
 authors = ["Mike Weaver"]
-license = "GPL-3.0-only"
+license = "AGPL-3.0-only"
 repository = "https://github.com/MikesRuthless12/freally-bugs"
 publish = false
 

@@ -1,6 +1,6 @@
 # Legal review — Freally Bugs
 
-Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claude is not a lawyer: this records what was checked, against which licence or rule, and what was done. It is clean by construction: the owner's own work, others' only under a licence that already allows GPL-3.0, everything disclosed.
+Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claude is not a lawyer: this records what was checked, against which licence or rule, and what was done. It is clean by construction: the owner's own work, others' only under a licence that already allows the GPL-3.0 and so the AGPL-3.0 (§ 13 of both), everything disclosed.
 
 ## The register (2026-12-03)
 
@@ -14,7 +14,7 @@ Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claud
 | `cursor-kit/`, `plot-kit/`, `eula-kit/`, `ui-kit/`, `intro-kit/` | cleared | the owner's own code. The intro kit is the engine only since 2026-11-30: no scene, music or sound |
 | `icons/`, `site-kit/art-src/`, the kits' art | cleared | the owner's own drawings and renders |
 | `.claude/skills/frontend-design/` | cleared | Anthropic's, Apache-2.0, its `LICENSE.txt` beside it (compatible with GPL-3.0) |
-| The Freally names, marks and product icons | kept back | the owner's brand: `TRADEMARKS.md` (GPL-3.0 § 7(e)) |
+| The Freally names, marks and product icons | kept back | the owner's brand: `TRADEMARKS.md` (AGPL-3.0 § 7(e)) |
 | The product signing keys, the admin token, the Gmail app password, the PythonAnywhere token | never in the repository | kept in `~/.freally-bugs/` on the owner's machine; each value checked against the whole pushed history on 2026-12-03: none is in it |
 
 ## The history (every pushed commit, every branch)
@@ -23,6 +23,36 @@ Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claud
 - **Checked across the whole pushed history (2026-12-03):** no secret or key (15 patterns, plus every real value in `~/.freally-bugs/`); no personal data beyond the owner's commit email, which he has said may be public (2026-11-30); no sample-pack name; no real artist's or producer's name (the 2,352 names of MIDI Master's former roster, exact case: the only matches are ordinary words, "Steps", "Problem", "112" as a pixel size and "Havoc" as the workspace's folder); no sound, video or MIDI file in any commit.
 - The owner's Windows user folder appears in paths in a few notes; it is in the public `freally-os` too.
 
-## The licence
+## The licence: AGPL-3.0-only, with a commercial licence on request (2026-12-04)
+
+- **What changed.** From 2026-12-04 the project's own code is under the GNU Affero General Public License,
+  version 3 only (`LICENSE`, the text as gnu.org serves it). Every version published before then stays GPL-3.0-only, as it was published (the section below). The author also offers a closed-source
+  commercial licence on request (freallyproducts@gmail.com), for anyone who wants to keep their changes
+  closed; the kits and tools itself stays free for everyone. The owner's words: *"i want to ensure that anyone can
+  modify it, but if they do they have to share their code"*; *"if they want my version then they have to
+  contact me and buy a license from me"*; *"i am never planning on selling it"*; and for every repository,
+  public and private: *"i want all my repos, public and private to adopt this dual-licensing"*.
+- **Who can relicense.** Only the copyright holder. Every commit in this repository's history is the owner's
+  (under his two author names) or written by Claude at his direction; no outside contribution has been merged.
+  Checked 2026-12-04: of the 227 commits on every branch, 225 are authored by Mike Weaver and 2 by Claude at his direction; the only co-authors are Claude models.
+- **Outside contributions.** None accepted without a contributor licence agreement, since the commercial
+  licence needs the author to hold the copyright of all of the code (`CONTRIBUTING.md`, said in the README).
+  There is no CLA yet, so pull requests are closed unmerged and the change is asked for as an issue.
+- **AI-written code (an open question, disclosed).** Much of the code was written by Claude (an AI) at the
+  owner's direction. The US Copyright Office's report of 29 January 2025 (*Copyright and Artificial
+  Intelligence, Part 2: Copyrightability*) says copyright needs human authorship: purely AI-generated
+  material is not protected, prompts alone generally don't make one its author, and a human's creative
+  selection, arrangement and changes can be (upheld in *Thaler v. Perlmutter*, D.C. Cir., March 2025). How
+  far the owner's own authorship reaches in this repository is unsettled. It bears on how far the AGPL (or
+  a commercial licence) can be enforced, not on anyone's right to use the code. So a commercial licence is
+  offered *as is*, says the code was written with AI assistance under his direction, and promises no more
+  than he holds; his direction and decisions are recorded in the roadmaps, handoffs and commits.
+- **Third-party parts** keep their own licences (`THIRD-PARTY-NOTICES.md`); a commercial licence covers the author's own code
+  only, and never the Freally names or icons (`TRADEMARKS.md`, AGPL-3.0 § 7(e)). Every dependency's licence
+  is one the AGPL-3.0 can include (GPL-3.0 code may be combined with it under § 13 of both). `window-picture` (the crate the apps pin by tag) says AGPL-3.0-only from its next tag; the apps' pins on `window-picture-v1`/`-v2` stay GPL-3.0-only until they re-pin, which the AGPL can include (§ 13). The kits the apps sync carry this licence with them.
+- **Where it is said:** `LICENSE`, the manifests (`AGPL-3.0-only`), the README's top line and its *Licence*
+  section, `CONTRIBUTING.md`, `TRADEMARKS.md`, `THIRD-PARTY-NOTICES.md`, `window-picture/Cargo.toml` and the published sites' README (`site-kit/pages-README.md`), and the changelog.
+
+## The licence before 2026-12-04
 
 GPL-3.0-only since 2026-12-03 (`LICENSE`, `README.md`). Free, forever.

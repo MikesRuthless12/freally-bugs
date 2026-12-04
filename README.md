@@ -3,11 +3,21 @@
 How bug reports for the ten Freally apps that file them (Flipcopy, MIDI Master,
 Wavelyne, Unloop, Sourcerer, File Manager, Teleprompt, Capture, Handscore and
 Takelight) reach the developer, and the kits every Freally app and site is built
-with. Free software under the GNU General Public License, version 3 only
+with. Free software under the GNU Affero General Public License, version 3 only
 ([`LICENSE`](LICENSE)); the Freally name, marks and icons stay the owner's
 ([`TRADEMARKS.md`](TRADEMARKS.md)); what others made is listed in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md), and what was checked in
 [`docs/legal-review.md`](docs/legal-review.md). Free, forever.
+
+**Licence: [AGPL-3.0-only](LICENSE), dual-licensed.** Free for everyone, forever. A closed-source commercial
+licence is available on request: freallyproducts@gmail.com.
+
+**Dual licensing.** Whoever shares a changed version, or lets people use one over a network, offers them its
+source under the same licence. For anyone who wants to use it in a closed-source product instead, a
+commercial licence is available on request from freallyproducts@gmail.com; it covers the author's own work
+only, never third-party parts or the Freally names and icons. Versions published before 2026-12-04 stay
+GPL-3.0-only. Code from others can't be merged until a contributor licence agreement exists
+([`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 ## The design: no server (owner, 2026-12-03)
 

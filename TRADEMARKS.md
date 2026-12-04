@@ -1,6 +1,6 @@
 # Trademarks and the Freally brand
 
-Freally Bugs' code, kits, tools and pages are free software under the GNU General Public License, version 3 only ([`LICENSE`](LICENSE)). The **brand** is not part of that licence (GPL-3.0 § 7(e) lets a licensor decline to grant trademark rights).
+Freally Bugs' code, kits, tools and pages are free software under the GNU Affero General Public License, version 3 only ([`LICENSE`](LICENSE)). The **brand** is not part of that licence (AGPL-3.0 § 7(e) lets a licensor decline to grant trademark rights).
 
 ## What stays Mike's
 
@@ -9,7 +9,7 @@ Freally Bugs' code, kits, tools and pages are free software under the GNU Genera
 
 ## If you fork this
 
-You're welcome to: read it, learn from it, change it, share it, even sell it, as GPL-3.0 allows, with your source always shown. A fork must:
+You're welcome to: read it, learn from it, change it, share it, even sell it, as AGPL-3.0 allows, with your source always shown. A fork must:
 
 1. **Use another name.** Don't call it Freally or anything that could be mistaken for it.
 2. **Replace the Freally marks and the product icons** with your own.
