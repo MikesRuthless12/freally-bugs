@@ -2637,11 +2637,13 @@ td.price {
   line-height: 1.1;
 }
 
+/* ⛔⛔ The wordmark never turns, not even once (the owner, 2026-12-04: "ensure
+ * that the wordmark always stays still and never turns", every app and site):
+ * carved in depth, facing front. `site-kit/kit-still.test.mjs`. */
 .wordmark__spin {
   transform-style: preserve-3d;
   display: grid;
   place-items: center;
-  animation: wordmark-turn 7000ms cubic-bezier(0.62, 0, 0.38, 1) infinite;
 }
 
 .wordmark__layer {
@@ -2709,27 +2711,6 @@ td.price {
 
 .wordmark__layer[data-depth='1'] {
   text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.5);
-}
-
-@keyframes wordmark-turn {
-  0%,
-  14% {
-    transform: rotateY(0deg);
-  }
-  50%,
-  64% {
-    transform: rotateY(180deg);
-  }
-  100% {
-    transform: rotateY(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wordmark__spin {
-    animation: none !important;
-    transform: rotateY(-22deg);
-  }
 }
 
 /* ── the product grid (freallyproducts.com) ────────────────────────────── */
