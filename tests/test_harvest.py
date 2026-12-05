@@ -123,3 +123,59 @@ def test_a_repo_gets_its_fixes_newest_first_and_nothing_else(tmp_path):
     # the same history writes the same file
     harvest.harvest(str(repo))
     assert (repo / "docs" / "bug-fixes.md").read_text(encoding="utf-8") == text
+
+
+def make_repo(path, commits):
+    """A git repository at `path` with `commits`: (subject, body, ISO date)."""
+    path.mkdir()
+    git(path, "init", "-q", "-b", "main")
+    git(path, "config", "user.name", "T")
+    git(path, "config", "user.email", "t@example.com")
+    for i, (subject, body, day) in enumerate(commits):
+        (path / f"f{i}.txt").write_text(str(i), encoding="utf-8")
+        git(path, "add", ".")
+        env = {**os.environ, "GIT_AUTHOR_DATE": day, "GIT_COMMITTER_DATE": day}
+        git(path, "commit", "-q", "-m", subject + ("\n\n" + body if body else ""), env=env)
+    return path
+
+
+def test_a_product_lists_its_stock_plugins_fixes_from_their_own_histories(tmp_path):
+    """The owner, 2026-12-04: MIDI Master and Takelight become Wavelyne's stock plugins,
+    and Wavelyne's page carries their bug fixes, past and to come. Their past fixes stay
+    in their own (private) histories, so Wavelyne's file gathers them, each marked."""
+    host = make_repo(
+        tmp_path / "Freally Host",
+        [
+            ("Fix the mixer's meter", "It held the peak forever.", "2026-11-02T10:00:00"),
+            ("Add a feature", "", "2026-11-05T10:00:00"),
+        ],
+    )
+    plugin = make_repo(
+        tmp_path / "Freally Plugin",
+        [
+            ("Export: no crash on an empty clip", "An empty clip had no first note.", "2026-11-03T10:00:00"),
+            ("Roadmap: a fix ticked", "", "2026-11-04T10:00:00"),
+        ],
+    )
+    path, count = harvest.harvest(str(host), extra=[("Freally Plugin", str(plugin))])
+    assert count == 2
+    text = open(path, encoding="utf-8").read()
+    assert text.startswith("# Bug fixes: Freally Host\n")
+    assert "Freally Plugin" in text.split("## ")[0], "the head names the plugins it carries"
+    # newest first across both histories, the plugin's own marked with its name
+    assert text.index("### Freally Plugin: Export: no crash on an empty clip") < text.index(
+        "### Fix the mixer's meter"
+    )
+    assert "An empty clip had no first note." in text
+    assert "in Freally Plugin's history, 2026-11-03" in text
+    assert "a fix ticked" not in text
+    # the same histories write the same file
+    harvest.harvest(str(host), extra=[("Freally Plugin", str(plugin))])
+    assert open(path, encoding="utf-8").read() == text
+
+
+def test_the_carried_products_are_listed_as_a_sentence():
+    assert harvest.listed(["A"]) == "A"
+    assert harvest.listed(["A", "B"]) == "A and B"
+    assert harvest.listed(["A", "B", "C", "D"]) == "A, B, C and D"
+
