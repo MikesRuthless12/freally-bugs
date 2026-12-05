@@ -14,7 +14,7 @@ a fix's commit says what broke, why, and how it was fixed.
 
 ### Intro kit: the logo is 470 px in any window, never a share of it (found switching File Manager, 2026-12-04)
 
-`e2a057f`, 2026-12-04
+`0d3c73e`, 2026-12-04
 
 intro window covers the whole monitor, so its logo would have been about
 1,600 px wide instead of every Freally intro's 470 px. The frame is now
@@ -23,7 +23,7 @@ window under 560 px. Its test, watched red first, pins it.
 
 ### harvest.py --with: a product's bug fixes carry its stock plugins', from their own histories (the owner, 2026-12-04)
 
-`d4f38fd`, 2026-12-04
+`5848687`, 2026-12-04
 
 The owner: MIDI Master and Takelight become Freally Wavelyne's stock
 plugins, Handscore and Unloop fold into it, and Wavelyne's product page
@@ -44,7 +44,7 @@ Takelight 15, Handscore 31, Unloop 27).
 
 ### fixes/harvest.py: every repo's bug fixes from its history, in its docs/bug-fixes.md (the owner, 2026-12-03)
 
-`24444de`, 2026-12-03
+`d340c6f`, 2026-12-03
 
 The owner: "i need all my repos/apps bug fixes to be somewhere and how i fixed
 them, like the cause and everything as a part of my changelogs".
@@ -64,7 +64,7 @@ commit.
 
 ### Freally Bugs is free software: GPL-3.0-only, the brand kept back, every third party credited, the legal review written (owner, 2026-11-30 / 2026-12-03)
 
-`669446d`, 2026-12-03
+`753da73`, 2026-12-03
 
 The owner: every repo goes public under GPL-3.0, one by one, once its
 audit is clean (2026-11-30); "whatever you need to do ... whether it's
@@ -83,16 +83,16 @@ making all my repos public" (2026-12-03).
 
 ### Kits: Gemini's kit findings, held for the Freally OS soak, fixed (site kit 75861b2a6fdb, cursor kit ae6e8fc4d6f8, intro kit 59ff32a2f633)
 
-`006ea31`, 2026-12-03
+`0ba3f3b`, 2026-12-03
 
 The soak came off the owner's list on 2026-12-03, so the kit changes it
 held go ahead. Every fix has its test, watched failing first.
 
-(the rest: `git show 006ea31`)
+(the rest: `git show 0ba3f3b`)
 
 ### Bug reports: every product's report is mailed; a line break reaches no header (Gemini's review, B-1, B-2)
 
-`4f1af9d`, 2026-12-02
+`7098996`, 2026-12-02
 
 - notify.send_pending walked its own four-product list, so reports for Sourcerer,
   Teleprompt, File Manager, Capture, Handscore and Takelight were stored and never
@@ -112,7 +112,7 @@ push.
 
 ### The intro demo server answers only this machine (Gemini's review, S-4)
 
-`78f28bb`, 2026-12-02
+`e45e94a`, 2026-12-02
 
 demo/serve.mjs serves the Havoc Software folder on 127.0.0.1 so the demos load as in an
 app, but it answered any Host, so a page elsewhere could rebind its own domain to
@@ -128,7 +128,7 @@ before this push.
 
 ### Bug-report service and tools: the rest of Gemini's security findings, and two missing dashboard tabs (2026-12-02)
 
-`807482c`, 2026-12-02
+`2d63b97`, 2026-12-02
 
 - S-2: a report's payload refuses NaN and Infinity. Python's json reads them, and NaN
   compares false both ways, so a signed "time": NaN slipped past the replay window and
@@ -146,11 +146,11 @@ before this push.
 - The dashboard had no tab for Freally Handscore and Freally Takelight, whose reports
   the backend has taken since 2026-10-14 (a test said so, red until now).
 
-(the rest: `git show 807482c`)
+(the rest: `git show 2d63b97`)
 
 ### Bug-report server: refuse an oversized body before reading it (Gemini's review, S-1)
 
-`340d20a`, 2026-12-01
+`94f48f1`, 2026-12-01
 
 POST /api/report parsed the whole request body as JSON before reports.check() applied
 its 8 KiB payload limit, so an unauthenticated multi-hundred-MB body was buffered and
@@ -164,7 +164,7 @@ Test: an oversized request is refused with 413 (watched failing first); backend 
 
 ### Freally Takelight files crash reports: its slug on the backend
 
-`3f2cb3f`, 2026-10-14
+`9b7cb64`, 2026-10-14
 
 Owner, 2026-10-14: "register + deploy". takelight joins PRODUCTS;
 deploy.py made its key (keys.takelight.k1, no existing key changed),
@@ -174,7 +174,7 @@ takelight included. Backend tests: 56 passed.
 
 ### Freally Handscore files crash reports: its slug on the backend
 
-`3761989`, 2026-10-13
+`cb59eb5`, 2026-10-13
 
 Owner, 2026-10-13: "do the crash-report key". handscore joins PRODUCTS;
 deploy.py made its key (keys.handscore.k1, no existing key changed),
@@ -184,7 +184,7 @@ handscore included. Backend tests: 56 passed.
 
 ### The Freally bug-report backend: signed reports, four SQLite databases
 
-`14dc643`, 2026-10-01
+`ca1f899`, 2026-10-01
 
 Reports come only from an app's error box or crash, signed with
 HMAC-SHA-256 over the app's facts; one SQLite database per product on
