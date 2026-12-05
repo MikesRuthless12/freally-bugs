@@ -1,0 +1,29 @@
+[package]
+name = "freally-report"
+description = "A bug report from a Freally app: the app's facts (where the code failed, what kind of error, version, build, system), put in the address of the product's report page and opened in the person's own browser, and the panic hook that keeps a crash for the next launch. Nothing is sent from here."
+version = "1.0.0"
+edition = "2021"
+authors = ["Mike Weaver"]
+license = "AGPL-3.0-only"
+repository = "https://github.com/MikesRuthless12/freally-bugs"
+publish = false
+
+# ⛔ **Here, in the public repository, so every app can depend on it** (2026-12-05):
+# it lived in MIDI Master's private repository (`shared-v35`), which a public app can't
+# build from, and which is retiring. Copied byte for byte from the `shared-v35` tag's
+# `report/` (commit 618447c), the AGPL being the licence of every new version.
+#     freally-report = { version = "1.0.0", git = "https://github.com/MikesRuthless12/freally-bugs", tag = "report-v1" }
+#
+# ⛔ **No network, ever.** This crate never sends anything: it builds a URL and asks the
+# operating system to open it in the person's browser, where the report page shows the
+# facts and the person chooses to send them (a GitHub issue or an email).
+
+[dependencies]
+# The app's own window on the clipboard when a report page opens (2026-12-03).
+freally-window-picture = { path = "../window-picture" }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

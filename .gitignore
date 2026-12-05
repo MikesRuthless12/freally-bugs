@@ -11,4 +11,6 @@ keys*.json
 
 # the window-picture crate's build output (2026-12-03)
 window-picture/target/
+freally-report/target/
+freally-report/Cargo.lock
 window-picture/Cargo.lock
