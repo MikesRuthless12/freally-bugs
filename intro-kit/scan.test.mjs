@@ -61,5 +61,9 @@ test('no sound, no music, nothing else: the layer makes none and loads none', ()
 });
 
 test('the logo stays one size: no close-up, no zoom, no tilt', () => {
+  // 470 px, every Freally intro's size, in any window: an app's intro window may cover the
+  // whole monitor (File Manager's), so a share of the window would blow the logo up.
+  const frame = /\.freally-scan__frame\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+  assert.match(frame, /width:\s*min\(470px,\s*84vmin\)/);
   assert.doesNotMatch(css, /scale\(|rotate|perspective|zoom/);
 });
