@@ -475,7 +475,6 @@ li::marker {
 .btn-primary {
   border-color: var(--accent);
   box-shadow: var(--glow-rest);
-  animation: btn-pulse 2.8s ease-in-out infinite;
 }
 
 .btn-primary:hover {
@@ -483,16 +482,6 @@ li::marker {
   border-color: var(--accent-bright);
   transform: translateY(-1px);
   box-shadow: var(--glow-hover);
-}
-
-@keyframes btn-pulse {
-  0%,
-  100% {
-    box-shadow: var(--glow-rest);
-  }
-  50% {
-    box-shadow: var(--glow-peak);
-  }
 }
 
 .btn-secondary {
@@ -915,18 +904,6 @@ main {
     rgba(80, 160, 20, 0.12) 36%,
     transparent 70%
   );
-  animation: orb-breathe 8s ease-in-out infinite alternate;
-}
-
-@keyframes orb-breathe {
-  from {
-    opacity: 0.8;
-    transform: translateX(-50%) scale(1);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.08);
-  }
 }
 
 .hero__inner {
@@ -967,17 +944,6 @@ main {
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), 0 0 12px rgba(var(--accent-rgb), 0.9);
-  animation: dot-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes dot-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), 0 0 10px rgba(var(--accent-rgb), 0.7);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.08), 0 0 16px rgba(var(--accent-rgb), 1);
-  }
 }
 
 .hero__brand {
@@ -1063,13 +1029,6 @@ main {
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: orbit-turn 120s linear infinite;
-}
-
-@keyframes orbit-turn {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .hero__core {
@@ -1080,7 +1039,6 @@ main {
   place-items: center;
   border-radius: 30%;
   background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.16), transparent 70%);
-  animation: art-float 9s ease-in-out infinite alternate;
 }
 
 .hero__core img {
@@ -1108,15 +1066,6 @@ main {
   background-size: 100% 300%;
   mix-blend-mode: screen;
   animation: scan 5.5s linear infinite;
-}
-
-@keyframes art-float {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-12px);
-  }
 }
 
 @keyframes scan {
@@ -1468,17 +1417,6 @@ main {
 
 .rung--next::before {
   box-shadow: inset 0 0 0 2px var(--accent);
-  animation: rung-next 2.4s ease-in-out infinite;
-}
-
-@keyframes rung-next {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 0 rgba(var(--accent-rgb), 0.35);
-  }
-  50% {
-    box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 7px rgba(var(--accent-rgb), 0);
-  }
 }
 
 .rung--goal::before {
@@ -2553,22 +2491,20 @@ td.price {
 
 .marquee {
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
   padding-block: 8px;
 }
 
 .marquee__track {
   display: flex;
-  width: max-content;
-  animation: marquee 45s linear infinite;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 16px;
 }
 
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
-}
-
-[dir='rtl'] .marquee__track {
-  animation-name: marquee-rtl;
+/* Still since 2026-12-05 (the owner: nothing but the scanner loops): one copy of
+   the family, wrapped; the second copy only ever made the loop seamless. */
+.marquee__group[aria-hidden='true'] {
+  display: none;
 }
 
 .marquee__group {
@@ -2604,18 +2540,6 @@ td.price {
   opacity: 1;
   filter: none;
   color: var(--text-primary);
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
 }
 
 /* ── the turning wordmark (freallyproducts.com) ────────────────────────────
@@ -2918,14 +2842,6 @@ td.price {
   border-radius: 50%;
   background: var(--success);
   box-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
-  animation: dot-pulse-green 2.4s ease-in-out infinite;
-}
-
-@keyframes dot-pulse-green {
-  50% {
-    box-shadow: 0 0 16px rgba(74, 222, 128, 1);
-    opacity: 0.75;
-  }
 }
 
 /* ── motion: reveals on scroll (only when the script runs) ─────────────── */
