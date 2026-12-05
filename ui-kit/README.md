@@ -25,6 +25,19 @@ The hardware set itself (keys, knobs, faders, sliders, switches) is the Freally 
 
 The cursor (a ring with a dot at its heart, the owner's of 2026-10-23) is not in this kit either. It has its own kit, `Freally Bugs/cursor-kit`, with its own sync and gate.
 
+## Accessibility (`kit/a11y.css`, `kit/a11y.js`, 2026-12-05)
+
+The owner's rule of 2026-12-04: really good accessibility in every app, WCAG 2.2 AA, with **Settings ▸ Accessibility** following the operating system by default.
+
+- **`a11y.css`**, loaded after `theme.css`, reads attributes on `<html>`:
+  - `data-color-vision="red-green" | "blue-yellow" | "mono"` repaints every colour that carries a meaning (success, warning, error, stop, signal, the meters' LEDs) from the Okabe–Ito palette, or from luminance steps alone for monochrome. Freally green stays as the brand; as a meaning it is never the only cue (a word, a shape or a mark goes with it).
+  - `data-contrast="high"`: a high-contrast room for each theme (black or white ground, white or black text and borders, a yellow or blue focus ring).
+  - `data-reduce-motion="true"`: transitions and animations cut to nothing.
+  - Windows' own high-contrast mode (`forced-colors`) is respected: focus, pressed and disabled states take the system's colours.
+- **`a11y.js`** (framework-free, with `a11y.d.ts`) is for every app, kit theme or not: `DEFAULTS`, `resolveAccessibility(settings)` (where *system* follows the OS: increased contrast, forced colours, reduced motion), `applyAccessibility(resolved)` (the attributes, and the text size as the page's zoom, 100–200 %), `watchSystemAccessibility(onChange)`, and `contrastRatio(a, b)` for an app's own gate.
+- **Measured:** `node --test ui-kit/` checks every pair, both themes × every colour-vision mode × normal and high contrast: text 4.5:1 on the ground and the surface, signals 3:1, a lit LED 3:1 off its dark well, and each mode's three meanings apart from one another.
+- The `--wordmark-*` tokens are retired (the name is plain text in the title bar, 2026-12-04).
+
 ## The rules
 
 - ⛔ **Two themes, no skins.** The app writes `html[data-theme]` from the producer's choice. There is no colour-scheme media query: the OS changes nothing on its own. An app that offers *System* resolves it and writes the attribute.
