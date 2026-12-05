@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Serves the Havoc Software folder on this machine only (127.0.0.1), read-only, so the intro
- * demos load as they would in an app (modules, the note list, the icon, the sound). Not part of
- * the kit.
+ * demo (`scan.html`) loads as it would in an app (its module, its stylesheet, the logo). Not
+ * part of the kit.
  *
  *   node "Freally Bugs/intro-kit/demo/serve.mjs" [port]
  *   then open http://127.0.0.1:<port>/Freally%20Bugs/intro-kit/demo/

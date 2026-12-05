@@ -5,8 +5,8 @@
  *   node intro-kit/sync-kit.mjs --seal
  *       seal: write kit/manifest.json from the kit's files.
  *       ⛔ The kit's own work, after its tests: an app never seals.
- *   node intro-kit/sync-kit.mjs "<web UI root>" --layers=core,scene-<app>
- *       copy those layers (default: core) of the SEALED kit into <root>/src/intro-kit/ and the
+ *   node intro-kit/sync-kit.mjs "<web UI root>" [--layers=scan]
+ *       copy those layers (default: scan) of the SEALED kit into <root>/src/intro-kit/ and the
  *       gate into <root>/scripts/check-intro-kit.mjs. ⛔ It seals nothing.
  *
  * A web UI's root is the folder holding its `src/` and `scripts/`: an app's repo, or its UI
@@ -14,11 +14,12 @@
  * here, and the gate refuses a copy whose files differ from this manifest, or, on a machine
  * with this folder, a manifest that is not this one's.
  *
- * THE LAYERS (each a folder of kit/; an app takes the engine and its own scene):
+ * THE LAYER (a folder of kit/; every app takes it):
  *
- *   core             the engine (intro.js, intro.d.ts), framework-free, WebGL2
- *   scene-<app>      one app's scene: its face shader and timeline (scene.js, scene.d.ts), its
- *                    note list (music.json) and its sound (intro.wav)
+ *   scan             the Freally intro from 2026-12-04: the app's logo with freallyproducts.com's
+ *                    scanner sweeping down it four times, silent (scan.js, scan.css, scan.d.ts).
+ *                    The WebGL engine (core) and the per-app scenes with their beats are retired
+ *                    (the owner: "no music, nothing else").
  *
  * The manifest names each layer's version (the first 12 hex digits of the sha256 of its files'
  * names and hashes) and the kit's (the same over the layers), so two apps on one layer version
@@ -44,7 +45,7 @@ const KIT = join(HERE, 'kit');
 const GATE = 'check-intro-kit.mjs';
 const MANIFEST = 'manifest.json';
 /** The layers an app takes when it names none. */
-export const DEFAULT_LAYERS = ['core'];
+export const DEFAULT_LAYERS = ['scan'];
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
