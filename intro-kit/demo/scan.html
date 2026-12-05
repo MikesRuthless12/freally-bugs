@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The Freally intro from 2026-12-04, to watch: the app's logo with the website's scanner
+     sweeping down it four times, silent. Open this file in a browser (?app=wavelyne,
+     sourcerer, file-manager, teleprompt, capture). Reload to play it again. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Freally intro: the scanner</title>
+    <link rel="stylesheet" href="../kit/scan/scan.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b0d0b;
+        color: #e8eaf0;
+        font: 14px system-ui, sans-serif;
+      }
+      .window {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 560px;
+        height: 560px;
+        transform: translate(-50%, -50%);
+        outline: 1px dashed rgb(255 255 255 / 12%);
+      }
+      .window .freally-scan {
+        position: absolute;
+      }
+      .note {
+        position: fixed;
+        left: 16px;
+        bottom: 12px;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window" id="window"></div>
+    <p class="note" id="note"></p>
+    <script type="module">
+      import { mountScan, scanLength } from '../kit/scan/scan.js';
+      const app = new URLSearchParams(location.search).get('app') ?? 'wavelyne';
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      mountScan(document.getElementById('window'), {
+        logo: `../../site-kit/kit/family/${app}.png`,
+        alt: `Freally ${app}`,
+      });
+      const ms = scanLength({ reducedMotion: reduced });
+      document.getElementById('note').textContent =
+        `${app}: ${reduced ? 'reduced motion, still' : 'four sweeps'}, ${ms} ms, then the app would open (the dashed square is the intro window).`;
+    </script>
+  </body>
+</html>
