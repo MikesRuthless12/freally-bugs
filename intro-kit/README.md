@@ -62,5 +62,8 @@ Open `demo/scan.html` in a browser (`?app=wavelyne`, `sourcerer`, `file-manager`
 1. `node --test intro-kit/` (the layer's tests), then `node intro-kit/sync-kit.mjs --seal`.
 2. In the app: `node "Freally Bugs/intro-kit/sync-kit.mjs" "<web UI root>"`. This writes
    `src/intro-kit/scan/` and `scripts/check-intro-kit.mjs`; add the gate to the app's checks.
+3. List both in the app's `.prettierignore` (`src/intro-kit`, `scripts/check-intro-kit.mjs`): a formatter
+   rewriting the synced files breaks the gate's byte-for-byte check, and `prettier --check` fails on them
+   otherwise (Teleprompt's and Capture's CI, 2026-12-05).
 
 ⛔ **Synced, never edited in an app.** A change lands here, is sealed, and every app syncs it.
