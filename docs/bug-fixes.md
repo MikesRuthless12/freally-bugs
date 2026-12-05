@@ -8,9 +8,39 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-10 fixes, the newest on 2026-12-03.
+12 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Intro kit: the logo is 470 px in any window, never a share of it (found switching File Manager, 2026-12-04)
+
+`e2a057f`, 2026-12-04
+
+intro window covers the whole monitor, so its logo would have been about
+1,600 px wide instead of every Freally intro's 470 px. The frame is now
+min(470px, 84vmin): 470 px in any window large enough, smaller only in a
+window under 560 px. Its test, watched red first, pins it.
+
+### harvest.py --with: a product's bug fixes carry its stock plugins', from their own histories (the owner, 2026-12-04)
+
+`d4f38fd`, 2026-12-04
+
+The owner: MIDI Master and Takelight become Freally Wavelyne's stock
+plugins, Handscore and Unloop fold into it, and Wavelyne's product page
+carries their bug fixes ("i want the main "freallyproducts.com" website
+to inherit the bug fixes and everything that midi master and takelight
+have had/will have, but through wavelyne"). Their past fixes stay in
+their own private histories, so --with "<Product>=<repo folder>" gathers
+them into the host's file, newest first with its own, each marked in its
+heading and hash line; --redact covers them too.
+
+Also: a stray option (--help) now prints the usage instead of being read
+as a folder (it ran git in a folder called --help).
+
+Tests: test_a_product_lists_its_stock_plugins_fixes_from_their_own_histories
+(red first: harvest() took no extra) and the list wording. 7 passed. A
+dry run over Wavelyne with the four: 335 fixes (MIDI Master 139,
+Takelight 15, Handscore 31, Unloop 27).
 
 ### fixes/harvest.py: every repo's bug fixes from its history, in its docs/bug-fixes.md (the owner, 2026-12-03)
 
