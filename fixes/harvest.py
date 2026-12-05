@@ -5,7 +5,13 @@ fixed them, like the cause and everything as a part of my changelogs". The fleet
 commits already say what broke, why and how it was fixed; this gathers the ones that
 fix something, newest first, in the words of the commit, with its hash and date.
 
-    .venv\\Scripts\\python fixes\\harvest.py <repo folder> [<repo folder> ...]
+    .venv\\Scripts\\python fixes\\harvest.py [--redact <names.json>] [--out <path>]
+        [--with "<Product>=<repo folder>" ...] <repo folder> [<repo folder> ...]
+
+`--with` gathers another repository's fixes into the same file, each marked with
+that product's name: a product's stock plugins whose past lives in their own
+(private) histories (the owner, 2026-12-04: MIDI Master and Takelight become
+Freally Wavelyne's stock plugins, and Wavelyne's page carries their bug fixes).
 
 The same history always writes the same file, so it is run again after each fix (or
 at each closeout); a fix is told by its subject (fix, bug, crash, panic, regression,
@@ -96,12 +102,18 @@ def story(body):
     return kept, False
 
 
-def entry(short, date, subject, body):
-    """One fix: its subject as the heading, its hash and date, and its story."""
+def entry(short, date, subject, body, product=None):
+    """One fix: its subject as the heading, its hash and date, and its story. A fix
+    from another product's history (`product`) says so, in its heading and its hash."""
     paragraphs, cut = story(body)
-    parts = [f"### {clean_subject(subject)}", f"`{short}`, {date}", *paragraphs]
+    if product:
+        parts = [f"### {product}: {clean_subject(subject)}", f"`{short}` in {product}'s history, {date}"]
+    else:
+        parts = [f"### {clean_subject(subject)}", f"`{short}`, {date}"]
+    parts += paragraphs
     if cut:
-        parts.append(f"(the rest: `git show {short}`)")
+        where = f" in {product}'s history" if product else ""
+        parts.append(f"(the rest: `git show {short}`{where})")
     return "\n\n".join(parts) + "\n"
 
 
@@ -120,7 +132,13 @@ def commits(repo, ref="HEAD"):
         yield short, date, subject, body
 
 
-def render(name, fixes):
+def listed(names):
+    """`a`, `a and b`, `a, b and c`."""
+    names = list(names)
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def render(name, fixes, carried=()):
     head = [
         f"# Bug fixes: {name}",
         "",
@@ -133,43 +151,60 @@ def render(name, fixes):
         "a fix's commit says what broke, why, and how it was fixed.",
         "",
     ]
+    if carried:
+        head += [
+            f"With the fixes of {listed(carried)}, part of {name}: each is marked with its",
+            "name, from its own history.",
+            "",
+        ]
     if not fixes:
         return "\n".join(head + ["No bug fix in the history yet.", ""])
     head += [f"{len(fixes)} fixes, the newest on {fixes[0][1]}.", ""]
     body, month = [], None
-    for short, date, subject, text in fixes:
+    for short, date, subject, text, *product in fixes:
         if date[:7] != month:
             month = date[:7]
             body.append(f"## {month}\n")
-        body.append(entry(short, date, subject, text))
+        body.append(entry(short, date, subject, text, *product))
     return "\n".join(head) + "\n" + "\n".join(body)
 
 
-def harvest(repo, ref="HEAD", names=None, out=os.path.join("docs", "bug-fixes.md")):
+def harvest(repo, ref="HEAD", names=None, out=os.path.join("docs", "bug-fixes.md"), extra=()):
     """Writes <repo>/<out> (docs/bug-fixes.md; Flipcopy's docs/ is its site's own repository)
     from the history at `ref`, any former roster name taken out (`names`, from
-    load_names); returns its path and the count."""
+    load_names); returns its path and the count. `extra`: (product, repo folder) pairs
+    whose fixes join the list, marked with the product's name, newest first with the
+    rest (a stable sort by date: each history keeps its own order within a day)."""
     repo = os.path.abspath(repo)
-    fixes = [c for c in commits(repo, ref) if is_fix(c[2], c[3])]
+    fixes = [(*c, None) for c in commits(repo, ref) if is_fix(c[2], c[3])]
+    for product, folder in extra:
+        fixes += [(*c, product) for c in commits(os.path.abspath(folder)) if is_fix(c[2], c[3])]
+    fixes.sort(key=lambda fix: fix[1], reverse=True)
     path = os.path.join(repo, out)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(redact(render(os.path.basename(repo), fixes), names))
+        text = render(os.path.basename(repo), fixes, [product for product, _ in extra])
+        handle.write(redact(text, names))
     return path, len(fixes)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
-    names, out = None, os.path.join("docs", "bug-fixes.md")
-    while args[:1] in (["--redact"], ["--out"]):
+    names, out, extra = None, os.path.join("docs", "bug-fixes.md"), []
+    while args[:1] in (["--redact"], ["--out"], ["--with"]):
         if args[0] == "--redact":
             names = load_names(args[1])
-        else:
+        elif args[0] == "--out":
             out = args[1]
+        else:
+            product, sep, folder = args[1].partition("=")
+            if not sep or not product or not folder:
+                sys.exit(f'--with takes "<Product>=<repo folder>", not {args[1]!r}')
+            extra.append((product, folder))
         args = args[2:]
-    if not args:
+    if not args or any(a.startswith("-") for a in args):
         sys.exit(__doc__)
     for folder in args:
-        written, count = harvest(folder, names=names, out=out)
+        written, count = harvest(folder, names=names, out=out, extra=extra)
         print(f"{count:5} fixes  {written}")
