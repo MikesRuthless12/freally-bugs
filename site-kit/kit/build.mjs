@@ -89,6 +89,7 @@ export const FAMILY = [
   { slug: 'teleprompt', name: 'Freally Teleprompt' },
   { slug: 'file-manager', name: 'Freally File Manager' },
   { slug: 'capture', name: 'Freally Capture' },
+  { slug: 'os', name: 'Freally OS' },
 ];
 const DOMAIN = 'https://freallyproducts.com/';
 
