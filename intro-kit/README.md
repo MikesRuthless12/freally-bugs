@@ -1,8 +1,8 @@
 # The Freally intro kit
 
 > ⛔⛔ **From 2026-12-04, every Freally desktop app opens with one intro: its logo, still, with
-> freallyproducts.com's scanner sweeping down it four times, then the app. No music, nothing
-> else.** The owner: *"since i am not using music for any of my intros, how about the image for
+> freallyproducts.com's scanner sweeping down it twice (2 s each, 4 s), then the app, on the
+> app's first run only. No music, nothing else.** The owner: *"since i am not using music for any of my intros, how about the image for
 > the actual intro using the same thing as the website does on the freallyproducts.com main page
 > with the logo …, where that scanner type of bar goes down it and then starts back at the top,
 > it can do that like 4 times and then go right into the app and you can always just skip the
@@ -17,22 +17,24 @@
 - A transparent, frameless window centred on the screen, nothing else in it.
 - The app's own logo (its icon), still, at 84 % of the window, never moving or changing size.
 - The website's scanner band (the site kit's `.hero__core::after`): a soft stripe of the accent
-  sweeping down over the logo, **four sweeps of 1.5 s (6 s)**, then the window fades
+  sweeping down over the logo, **two sweeps of 2 s (4 s)** (the owner: *"2 times … 2 seconds
+  for each one, that would be 4 seconds"*), then the window fades
   (`LEAVE_MS`, 420 ms) and the app opens. Finite: nothing runs forever.
 - **Silent.** No sound, no music, no scene, no WebGL.
 - **It takes no mouse:** the window ignores the cursor from the moment it opens and never takes
   focus; its page mounts no cursor kit.
 - **The intro first, then the app:** the app's window opens only once the intro is over
   (finished, skipped, or never shown).
-- **Skip the splash screen** in Settings ▸ General, kept in the app's own preferences (so a
-  skipped start opens at once).
+- **First run only:** it plays once, on the app's very first start, and never again (the owner:
+  *"it can just be literally a first run splash screen and literally never show again"*, *"for
+  all my apps"*). No Skip setting: there is nothing left to skip.
 - **Reduced motion:** the still logo, `STILL_MS` (900 ms), no sweep.
 
 ## The layer
 
 | Layer | What it is |
 |---|---|
-| `scan` | `scan.js` (`SWEEPS`, `SWEEP_MS`, `SCAN_MS`, `STILL_MS`, `LEAVE_MS`, `scanLength()`, `mountScan()`), `scan.css` (the band and its four sweeps, the still under reduced motion), `scan.d.ts`. |
+| `scan` | `scan.js` (`SWEEPS`, `SWEEP_MS`, `SCAN_MS`, `STILL_MS`, `LEAVE_MS`, `scanLength()`, `mountScan()`), `scan.css` (the band and its two sweeps, the still under reduced motion), `scan.d.ts`. |
 
 In the app's intro page:
 
@@ -46,8 +48,8 @@ mountScan(document.body, { logo: '/icon.png', alt: 'Freally <App>' });
 ```
 
 The app's window code keeps its length from `SCAN_MS` (+ `LEAVE_MS`), never its own number, and
-a test pins it: the length, four sweeps, no audio, the still under reduced motion, the window
-ignoring the cursor, the app opening after it.
+a test pins it: the length, two sweeps, no audio, the still under reduced motion, the window
+ignoring the cursor, the app opening after it, and that it plays only when unseen.
 
 ## Look at it
 
