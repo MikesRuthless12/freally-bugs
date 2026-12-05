@@ -47,41 +47,26 @@ HOME = {
     "exclude": ("README.md", ".gitignore", ".gitattributes"),
 }
 
+# ⛔ RETIRED: products whose site is gone from freallyproducts.com. The owner,
+# 2026-12-05: of Flipcopy, "just delete the site from freallyproducts.com" ("the
+# flipcopy repo can remain private forever"); then of the whole site, "not all
+# 10 ... "Freally OS", "Freally Teleprompt", "Freally Sourcerer", "Freally File
+# Manager", "Freally Capture" and "Freally Wavelyne" and that is it". The five
+# below are no longer published (each was a SITES entry built from its own
+# repository: Flipcopy's `docs` repo, MIDI Master's `docs` on
+# v1/expansions-and-mp3, Unloop's and Takelight's `docs`, Handscore's
+# `docs/site`), and until the site kit's FAMILY drops them, `drop_retired()`
+# takes their entries out of every page's family strip and footer. A page that
+# still links to one of their folders refuses the publish.
+RETIRED = {
+    "midi-master": "Freally MIDI Master",
+    "flipcopy": "Freally Flipcopy",
+    "unloop": "Freally Unloop",
+    "handscore": "Freally Handscore",
+    "takelight": "Freally Takelight",
+}
+
 SITES = {
-    "flipcopy": {
-        "name": "Freally Flipcopy",
-        "repo": os.path.join(WORKSPACE, "Freally Flipcopy", "docs"),
-        "branch": "main",
-        "path": "",
-        "exclude": (".gitignore", ".gitattributes"),
-    },
-    # 2026-11-18 (owner, "yes" to publishing MIDI Master's site from its
-    # working branch): main stopped on 10-23, hundreds of commits behind the
-    # RC work, so the site comes from v1/expansions-and-mp3 until it merges.
-    "midi-master": {
-        "name": "Freally MIDI Master",
-        "repo": os.path.join(WORKSPACE, "Freally MIDI Master"),
-        "branch": "v1/expansions-and-mp3",
-        "path": "docs",
-        "markdown": ("legal/*.md",),
-        # ⛔ Internal docs never go public (owner, 2026-10-12: "you must never
-        # publish private docs to the docs sites").
-        "exclude": (
-            # ⛔ The demo videos show a real name in the interface (owner, 2026-12-01:
-            # no real or stage name anywhere); held back until filmed again or deleted.
-            "demos/*",
-            "runbooks/release.md",
-            "runbooks/macos-typecheck.md",
-            "runbooks/crash.md",
-            "dataset-protocol.md",
-            "daw-matrix.md",
-            # the dataset's sources: how the app was made stays private (owner,
-            # 2026-10-13); the About screen keeps the attributions licences require
-            "credits.md",
-        ),
-        # The WIP "English only" site of 2026-10-02 was finished on top
-        # (2026-10-05, the site kit): main is whole again, so no pin.
-    },
     # 2026-10-30 (owner: "update the docs site with Wavelyne's new changelog";
     # "update this on the Home site for Wavelyne"): off the shelved
     # rc/1.0.0 and onto the merge's newest pushed branch: Phase M5's
@@ -106,28 +91,6 @@ SITES = {
         # what its check-docs-site.mjs publishes on purpose: the licence proofs, the crash page
         "markdown": ("legal/*.md", "runbooks/crash.md"),
         "exclude": ("legal/collaboration.md",),  # internal (owner, 2026-10-12)
-    },
-    "unloop": {
-        "name": "Freally Unloop",
-        "repo": os.path.join(WORKSPACE, "Freally Unloop"),
-        "branch": "main",
-        "path": "docs",
-        "markdown": ("legal/*.md",),
-        # ⛔ media/*: its videos show a real name typed into the search (owner, 2026-12-01).
-        "exclude": ("dataset-protocol.md", "media/*"),  # internal (owner, 2026-10-12)
-        # The WIP site of 2026-10-02 (9d3f7bd) was finished on top on the site
-        # kit, all 18 languages back (2026-10-05): no pin.
-    },
-    # Out of HOLDING 2026-10-14 (owner, 2026-10-13: "publish Handscore's docs
-    # site after Phase 1 gets completely done"; Phase 1 closed at v0.2.0).
-    # ⛔ Only docs/site/: the rest of docs/ is the private planning set, which
-    # is gitignored and never in an archive anyway.
-    "handscore": {
-        "name": "Freally Handscore",
-        "repo": os.path.join(WORKSPACE, "Freally Handscore"),
-        "branch": "main",
-        "path": "docs/site",
-        "exclude": (),
     },
     # The four newer apps move here from HOLDING as their sites are rebuilt in
     # Flipcopy's design (owner, 2026-10-02).
@@ -166,29 +129,6 @@ SITES = {
         "exclude": ("local-security-tooling.md", "manual.md"),
         # public since 2026-12-04: its reports go to its own issues
         "issues": "MikesRuthless12/freally-capture",
-    },
-    # Out of HOLDING 2026-10-28 (owner, 2026-10-28: "publish it", after Phase
-    # 4.6 closed at v0.5.6). ⛔ Its docs/ also holds what isn't the site: the
-    # private chain protocol and credits, the disclaimer's Markdown, a runbook
-    # and the pages' sources (its scripts/lib/site.mjs PUBLISHED is the site).
-    "takelight": {
-        "name": "Freally Takelight",
-        "repo": os.path.join(WORKSPACE, "Freally Takelight"),
-        "branch": "main",
-        "path": "docs",
-        "exclude": (
-            # ⛔ The feature videos show a real name in the interface (owner, 2026-12-01:
-            # no real or stage name anywhere); held back until filmed again or deleted.
-            "media/*",
-            "chain-protocol.md",
-            "credits.md",
-            "legal/disclaimer.md",
-            "runbooks/crash.md",
-            "src/documentation.html",
-            "src/features.html",
-            "src/index.html",
-            "src/roster.html",
-        ),
     },
     # 2026-11-18 (owner, after Phases 0–3 closed at v0.4.0: "publish the docs
     # site"; asked, "Yes, edit and publish"). Its own private repository, as
@@ -388,6 +328,50 @@ DOWNLOAD_LINKS = (
 PAGE_TEXT = re.compile(r"\.(html?|js|mjs|json|css|txt|xml|webmanifest|md|svg)$", re.I)
 
 
+def retired_entries(slug):
+    """The site kit's two family entries for one product (build.mjs: familyLinks, familyStrip)."""
+    link = re.escape(f"https://{DOMAIN}/freally-{slug}/")
+    here = r'(?: aria-current="true")?'
+    return (
+        re.compile(rf'<li><a href="{link}"{here}>[^<]*</a></li>'.encode()),
+        re.compile(
+            rf'<a (?:tabindex="-1" )?class="marquee__item" href="{link}"{here}><img [^>]*/>[^<]*</a>'.encode()
+        ),
+    )
+
+
+def drop_retired(root):
+    """Take the retired products out of every page's family strip and footer;
+    refuse the publish if any page under `root` still links to their folders."""
+    patterns = [pattern for slug in RETIRED for pattern in retired_entries(slug)]
+    leftover = re.compile(
+        rb"freally-(?:" + b"|".join(re.escape(s.encode()) for s in RETIRED) + rb")/"
+    )
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in names:
+            if not PAGE_TEXT.search(name):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, "rb") as handle:
+                data = handle.read()
+            kept = data
+            for pattern in patterns:
+                kept = pattern.sub(b"", kept)
+            if kept != data:
+                with open(path, "wb") as handle:
+                    handle.write(kept)
+            match = leftover.search(kept)
+            if match:
+                git("checkout", "-q", "--", ".", cwd=PAGES)
+                git("clean", "-q", "-fd", cwd=PAGES)
+                start = max(match.start() - 60, 0)
+                sys.exit(
+                    f"{os.path.relpath(path, root)} still links to a retired site "
+                    f"({kept[start:match.end() + 20]!r}): nothing is published"
+                )
+
+
 def check_no_downloads(root):
     """Refuse the whole publish if any page under `root` offers a download."""
     for folder, dirs, names in os.walk(root):
@@ -473,6 +457,7 @@ def main():
             shutil.copy(os.path.join(icons, icon), os.path.join(folder, icon))
         print(f"{product}: holding page")
 
+    drop_retired(PAGES)
     check_no_downloads(PAGES)
     git("add", "-A", cwd=PAGES)
     changed = git("status", "--porcelain", cwd=PAGES).strip()
