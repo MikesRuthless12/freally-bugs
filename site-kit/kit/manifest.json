@@ -1,5 +1,5 @@
 {
-  "version": "182bac67bf56",
+  "version": "0999b8f0417b",
   "files": {
     "art/chat.svg": "105d594d41d93114b20632409344e2cbed624a86bd0d5e00936e304cf8a6f0c8",
     "art/circuit.svg": "fcb87dfbfa921ebe7d7caa6f0a1ef2640cee86683c2eaf58624a7987d55c1ac0",
@@ -70,8 +70,8 @@
     "i18n/vi.json": "b6e2858e1542c444e9e78b69ca68a350f36b396b6583b8b1fd63ada5e5bc2a94",
     "i18n/zh-CN.json": "966624737eeae853ff4a7c4e19e0d9273c85982d75f0f2d70ecc83b92c6efe41",
     "icons.mjs": "c04d40e691524952f6c091f8b30db54d4d210484c793779749000872a11bbdcf",
-    "kit.css": "b41cfe3a86de65fa175bd8195bf15ded0e8ff9e026282559766ed216e92c22c3",
-    "kit.js": "5722f152320c0b51f31bca513615689b03d065128821a68710feb3ab88e963e6",
+    "kit.css": "caf97b67146ec7768c87f7c52666aef849c183e50643ffdcb0b0752d77c90370",
+    "kit.js": "ea9a7e96f5a0c3efcd614503e261930f7a82a6140e354fb5e114b8e526f9915c",
     "markdown.mjs": "d7f74e5b65c3a2ad55b98fc61f31f622cbcce887e9eeaac42ffed3ef6199e05b",
     "safety.mjs": "30ee13aa372edce3550f04275ccb9ee97502e31cd45ad2586924707139ea417c"
   }
