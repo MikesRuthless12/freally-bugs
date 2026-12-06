@@ -123,6 +123,8 @@ SITES = {
         # keeps mobile/ (the companion's web app) and spec/ (the public format)
         "markdown": ("spec/*.md",),
         "exclude": ("MANUAL-UAC-TEST.md",),
+        # public since 2026-12-06: its reports go to its own issues
+        "issues": "MikesRuthless12/freally-file-manager",
     },
     "capture": {
         "name": "Freally Capture",
