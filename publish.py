@@ -111,6 +111,9 @@ SITES = {
         "branch": "main",
         "path": "docs",
         "exclude": ("CHANGELOG.md", "EVERYTHING_MIGRATION_GUIDE.md", "MENU_REFERENCE.md"),
+        # public since 2026-12-06 (a fresh repository; the old one is the private
+        # freally-sourcerer-archive): its reports go to its own issues
+        "issues": "MikesRuthless12/freally-sourcerer",
     },
     "file-manager": {
         "name": "Freally File Manager",
